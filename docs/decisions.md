@@ -19,9 +19,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 
 ## Decision 3
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose** Django's built-in login and logout views, with a reusable check against the existing account role on each protected clinic view.
+- **Rejected** custom authentication code and duplicating the clinic roles in Django groups.
+- **Why** Django handles passwords, sessions, CSRF and safe redirects. The role field supplies the two clinic roles, and each protected view states which roles it allows. The same rule applies whether staff use a link or enter a URL directly.
 
 ## Decision 4
 

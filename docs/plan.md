@@ -12,3 +12,7 @@ Answer each of these, in your own words.
 First, inspect the checkout and environment without changing files. After the developer approved the plan, build the Django scaffold and set the custom user before taking the first migration. Verify both clinic roles and the admin account forms before moving on to clinic-facing pages.
 
 The implementation and verification session took about seven minutes. No slice-specific estimate was recorded. Clinic-facing login and route authorization are the next slice.
+
+## 29 November 2026 — Clinic authentication and roles
+
+Reviewed the committed accounts foundation, wired Django's login and logout views, then added role checks and the two dashboard destinations. Ran the full suite before moving on to patient and provider records. The work took about four minutes. No slice-specific estimate was recorded.

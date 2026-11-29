@@ -13,4 +13,10 @@ Answer each of these, in your own words, once the system has taken real shape.
 
 When a technical administrator creates a provider account from `/admin/`, Django checks the session and CSRF token, then validates the email, role and password in the account creation form. The form hashes the password. The model normalizes the email and saves the user to SQLite, which checks email uniqueness and role validity. The admin redirects to the new user's change page.
 
-Clinic staff will sign in through the clinic-facing login page in the next slice. Django's staff and superuser flags control admin access. Clinic views will use the account role and, for provider actions, the user's relationship to the appointment.
+## Clinic sign-in and dashboard access
+
+A browser requests `/accounts/login/` and submits the email, password and CSRF token. Django's `LoginView` passes those credentials to its authentication backend, which looks up the normalized email through `accounts.User` and checks the password hash and active status. On success, Django creates the authenticated session and sends a session cookie. Later requests use that cookie to look up the signed-in account.
+
+By default, sign-in redirects through `/`, where the account role selects the front-desk or provider dashboard. Django preserves a same-site `next` destination when returning users to the page they requested. Each protected view checks the role independently. An anonymous visitor is sent to sign-in, while an authenticated visitor without the allowed role receives HTTP 403. Django admin access still relies on the staff and superuser flags.
+
+Both dashboards extend the shared Bootstrap template. Its sign-out button submits a CSRF-protected POST to Django's `LogoutView`, which clears the session and returns the browser to sign-in. Bootstrap CSS is loaded from a pinned CDN URL with an integrity hash. The clinic pages use ordinary HTML forms and require no JavaScript. The dashboards currently show placeholders.
