@@ -7,15 +7,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 
 ## Decision 1
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose** a custom `AbstractUser` with unique email and explicit clinic roles in the first migration.
+- **Rejected** keeping Django's username-based user and storing the clinic role in a separate profile.
+- **Why** Email is the required sign-in identifier, and one model stores the email and role together. Extending `AbstractUser` retains Django's password handling, sessions and admin support. A clinic role grants no admin privileges by itself.
 
 ## Decision 2
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose** lowercase email storage and the same normalization during authentication.
+- **Rejected** exact-case sign-in with distinct accounts for addresses that differ only in capitalization.
+- **Why** Staff can type their email in any case. Standard saves store the same value for each spelling, so a database uniqueness check also handles competing account creations.
 
 ## Decision 3
 

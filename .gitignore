@@ -5,6 +5,13 @@ build/
 target/
 __pycache__/
 venv/
+.venv/
+/db.sqlite3
+/db.sqlite3-*
+# Local project handover
+/AGENTS.md
+/PROJECT_CONTEXT.md
+/PROGRESS.md
 .env
 .env.local
 .env.*.local
