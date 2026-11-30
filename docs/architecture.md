@@ -20,3 +20,11 @@ A browser requests `/accounts/login/` and submits the email, password and CSRF t
 By default, sign-in redirects through `/`, where the account role selects the front-desk or provider dashboard. Django preserves a same-site `next` destination when returning users to the page they requested. Each protected view checks the role independently. An anonymous visitor is sent to sign-in, while an authenticated visitor without the allowed role receives HTTP 403. Django admin access still relies on the staff and superuser flags.
 
 Both dashboards extend the shared Bootstrap template. Its sign-out button submits a CSRF-protected POST to Django's `LogoutView`, which clears the session and returns the browser to sign-in. Bootstrap CSS is loaded from a pinned CDN URL with an integrity hash. The clinic pages use ordinary HTML forms and require no JavaScript. The dashboards currently show placeholders.
+
+## Patient records and provider directory
+
+The `scheduling` app owns patient records. Front-desk staff open the patient list from the shared navigation. A search submits `q` in a GET request, and Django filters patient names and phone numbers with the ORM before rendering the list. The provider directory reads the existing accounts whose role is `PROVIDER` and shows each account's active status.
+
+When front-desk staff add or edit a patient, the view checks the account role, and Django's CSRF middleware checks the POST token. `PatientForm` validates the required name and phone, length limits and optional email. Invalid submissions show field errors. Successful submissions redirect to the saved patient's detail page. An anonymous request redirects to sign-in, and a provider request receives HTTP 403 before any record lookup. The technical admin can manage records through Django admin. Patient deletion is disabled there, and provider accounts are denied access to the patient admin even if they have admin permissions.
+
+`manage.py seed_demo` creates synthetic records with fixed `example.com` addresses. Set a demo-only `CLINIC_DEMO_PASSWORD` environment variable before running the command. Accounts and patients are created in one transaction. Reruns match the demo records by email and preserve existing passwords and patient fields. Keep the synthetic email addresses in place if you want later runs to recognize edited demo records.

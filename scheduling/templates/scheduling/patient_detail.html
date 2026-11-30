@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ patient.name }} | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<a class="d-inline-block mb-3" href="{% url 'scheduling:patient_list' %}">Back to patients</a>
+<section class="card">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
+      <h1 class="h2 mb-0">{{ patient.name }}</h1>
+      <a class="btn btn-outline-primary" href="{% url 'scheduling:patient_edit' patient.pk %}">Edit patient</a>
+    </div>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ patient.phone }}</dd>
+      <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ patient.email|default:"—" }}</dd>
+    </dl>
+  </div>
+</section>
+{% endblock %}

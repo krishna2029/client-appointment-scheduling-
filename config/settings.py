@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'dashboard',
+    'scheduling',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

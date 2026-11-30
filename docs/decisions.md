@@ -25,12 +25,12 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 
 ## Decision 4
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose** to keep the provider directory on the existing accounts table and restrict both clinic directories to front-desk staff.
+- **Rejected** creating a separate provider profile solely to populate the directory.
+- **Why** The user account already has a name, email, active status and role. A second record would duplicate information and require extra synchronization. Provider access to patient data can be scoped to appointment assignments when those exist.
 
 ## Decision 5
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose** to seed synthetic accounts with a password supplied through the environment and match seeded records by their fixed demo email addresses.
+- **Rejected** embedding a demo password in the repository or overwriting existing rows on each run.
+- **Why** This keeps the password out of source control and preserves existing credentials and patient edits on reruns. Changing a synthetic email changes how the next run recognizes that row.

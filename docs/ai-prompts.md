@@ -105,3 +105,65 @@ Codex verified the reviewed foundation commit and added the clinic sign-in and s
 ### What you corrected
 
 No corrections were needed after the implementation. The first full test run passed all 12 tests.
+
+## Add patient records and a provider directory
+
+### Prompt
+
+> Task 3 has been completed with 12 passing automated tests. Verify the current Git state and previous implementation before making changes.
+>
+> **Implementation requirements:**
+>
+> 1. Create the scheduling Django app if it does not already exist.
+> 2. Register it in Django settings.
+> 3. Create the Patient model with the following fields:
+>    - id: primary key
+>    - name: CharField, maximum length 150, required
+>    - phone: CharField, maximum length 30, required
+>    - email: EmailField, optional
+>    - created_at: automatically populated timestamp
+>    - updated_at: automatically updated timestamp
+> 4. Register the Patient model in Django Admin.
+> 5. Generate, review and apply the required database migration.
+> 6. Implement front-desk-only patient management:
+>    - Patient list
+>    - Patient creation
+>    - Patient detail
+>    - Patient editing
+>    - Search by patient name or phone
+> 7. Create a simple provider listing using the existing custom User model filtered by the PROVIDER role.
+> 8. Add appropriate navigation links to the shared base template.
+> 9. Create an idempotent Django management command to seed synthetic demo data, including a front-desk account, multiple providers and patients. Do not hardcode production secrets.
+> 10. Write automated tests for patient creation, editing, validation, search and server-side permission enforcement.
+>
+> **Constraints:**
+>
+> - Reuse the existing role authorization helpers.
+> - Do not create a separate Provider or Doctor model.
+> - Do not implement patient authentication or public registration.
+> - Do not implement patient deletion.
+> - Do not allow providers unrestricted access to patient records.
+> - Do not implement appointment or availability functionality yet.
+> - Reuse the existing Bootstrap layout.
+> - Avoid unnecessary dependencies and abstractions.
+> - Use synthetic patient information only.
+> - Do not commit or push automatically.
+>
+> **After implementation:**
+>
+> - Run all existing and new tests.
+> - Verify migration consistency.
+> - Update PROGRESS.md and relevant project documentation.
+> - Record the actual AI prompts and any corrections.
+> - Explain all files created or modified, the database changes, request flows and permission checks.
+> - Report remaining limitations and actual implementation time.
+>
+> Stop after completing Task 4.
+
+### What you got
+
+Codex verified the Task 3 commit and implemented the patient model and migration, front-desk patient workflows, a provider directory and a synthetic data command. It added tests for form validation, search, access controls, admin protections and seed reruns.
+
+### What you corrected
+
+The migration checks and all 23 tests passed on the first full run. No test-driven corrections were required in this slice.

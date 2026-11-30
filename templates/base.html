@@ -11,6 +11,12 @@
   <header class="navbar bg-white border-bottom">
     <div class="container py-1 gap-2">
       <a class="navbar-brand fw-semibold me-0" href="{% url 'dashboard:home' %}">Clinic Scheduler</a>
+      {% if user.role == 'FRONT_DESK' %}
+        <nav class="nav me-auto" aria-label="Clinic records">
+          <a class="nav-link px-2" href="{% url 'scheduling:patient_list' %}">Patients</a>
+          <a class="nav-link px-2" href="{% url 'scheduling:provider_list' %}">Providers</a>
+        </nav>
+      {% endif %}
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}

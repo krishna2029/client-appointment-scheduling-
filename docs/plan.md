@@ -16,3 +16,7 @@ The implementation and verification session took about seven minutes. No slice-s
 ## 29 November 2026 — Clinic authentication and roles
 
 Reviewed the committed accounts foundation, wired Django's login and logout views, then added role checks and the two dashboard destinations. Ran the full suite before moving on to patient and provider records. The work took about four minutes. No slice-specific estimate was recorded.
+
+## 30 November 2026 — Patient records and provider directory
+
+Verified the previous commit and applied migrations, then built patient records, the front-desk directory and the synthetic seed command. Reviewed and applied the patient migration, checked migration consistency and ran the full test suite. The session took about five minutes. No slice-specific estimate was recorded. Availability slots are the next slice.
