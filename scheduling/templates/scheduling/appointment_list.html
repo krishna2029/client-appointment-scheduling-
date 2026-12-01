@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Appointments | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-3">{% if archived %}Archived appointments{% else %}Appointments{% endif %}</h1>
+<nav class="nav nav-tabs mb-3" aria-label="Appointment lists">
+  <a class="nav-link{% if not archived %} active{% endif %}" {% if not archived %}aria-current="page"{% endif %}
+     href="{% url 'scheduling:appointment_list' %}">Active</a>
+  <a class="nav-link{% if archived %} active{% endif %}" {% if archived %}aria-current="page"{% endif %}
+     href="{% url 'scheduling:appointment_list' %}?archived=1">Archived</a>
+</nav>
+<div class="table-responsive bg-white border rounded-3">
+  <table class="table align-middle mb-0">
+    <thead><tr><th scope="col">Start</th><th scope="col">Patient</th><th scope="col">Provider</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for appointment in appointments %}
+        <tr>
+          <th scope="row"><a href="{% url 'scheduling:appointment_detail' appointment.pk %}">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</a></th>
+          <td>{{ appointment.patient.name }}</td>
+          <td>{{ appointment.provider.get_full_name|default:appointment.provider.email }}</td>
+          <td>{{ appointment.get_status_display }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% if archived %}No archived appointments.{% else %}No active appointments.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

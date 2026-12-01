@@ -253,3 +253,150 @@ Codex verified the Task 4 commit, added the appointment model and migration, and
 ### What you corrected
 
 The first complete suite passed all 39 tests. No test-driven corrections were needed. The separate file-backed SQLite check also passed.
+
+## Build appointment booking and status lifecycle
+
+### Prompt
+
+> Proceed with Task 6 — Appointment Booking and Status Lifecycle.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, README.md and the relevant starter documentation.
+>
+> Task 5 has been completed with 39 passing tests and a successful file-backed SQLite concurrency smoke test. Verify the previous changes have been reviewed and committed before proceeding.
+>
+> Inspect the existing Appointment model, Patient model, permissions, forms, views and scheduling/services.py. Reuse existing transaction and overlap-protection mechanisms.
+>
+> ## Implementation requirements
+>
+> ### 1. Patient booking
+>
+> - Front desk selects an existing, non-archived AVAILABLE slot.
+> - Allow selection of an existing patient, with navigation to patient creation if needed.
+> - Update the same Appointment row by assigning the patient and changing status to REQUESTED.
+> - Never create a second Appointment row during booking.
+> - Reject attempts to book a slot that is already booked or archived.
+> - Protect against simultaneous attempts to book the same slot.
+>
+> ### 2. Status transition service
+>
+> Implement a centralized backend service that enforces exactly these transitions:
+>
+> - AVAILABLE to REQUESTED through booking.
+> - REQUESTED to CONFIRMED.
+> - CONFIRMED to CHECKED_IN.
+> - CHECKED_IN to COMPLETED.
+> - CONFIRMED to NO_SHOW only after the scheduled start time has passed.
+> - REQUESTED or CONFIRMED to CANCELLED only with a non-empty cancellation reason.
+> - Reject all other transitions with meaningful error messages.
+>
+> COMPLETED, CANCELLED and NO_SHOW are terminal statuses.
+>
+> Use timezone-aware datetime comparisons.
+>
+> ### 3. Server-side role enforcement
+>
+> Front desk:
+> - Book patients.
+> - Confirm and cancel appointments.
+> - Check in, complete and mark no-show.
+> - Reassign appointments between providers.
+> - Archive and restore booked appointments while preserving history.
+>
+> Scheduling provider:
+> - View their own appointments.
+> - Check in, complete and mark no-show for their own appointments.
+> - Cannot confirm, cancel or reassign appointments.
+> - Cannot modify another provider's appointments.
+> - Cannot archive booked appointments.
+>
+> Supporting providers will be implemented later. They must not receive status mutation permissions.
+>
+> ### 4. Appointment reassignment
+>
+> - Front-desk-only operation.
+> - Validate the new provider's role and availability.
+> - Reject conflicting time ranges.
+> - Preserve appointment identity, patient, status and historical records.
+> - Reuse the existing provider locking strategy with consistent lock ordering.
+> - Limit reassignment to appropriate pre-visit statuses and document the selected policy.
+>
+> ### 5. Appointment interface
+>
+> - Appointment booking form.
+> - Appointment detail page.
+> - Basic appointment list, without advanced filtering and pagination yet.
+> - Permitted status action buttons.
+> - Cancellation reason form.
+> - Provider reassignment form.
+> - Useful validation and success messages.
+> - Consistent Bootstrap styling.
+>
+> All mutation endpoints must use POST, authentication, server-side permission checks and CSRF protection.
+>
+> ### 6. Audit foundation
+>
+> Introduce the approved AppointmentEvent model.
+>
+> Record status changes, cancellation reasons and scheduling-provider reassignment events, including actor, timestamp and old/new values.
+>
+> Write events in the same transaction as the corresponding mutation. Preserve actor identity and prevent event editing or deletion through application and admin interfaces.
+>
+> The full timeline UI, supporting-provider events and visit-note events will be completed in later tasks.
+>
+> ### 7. Archive behavior
+>
+> Front desk can archive booked appointments without deleting their records or events.
+>
+> Archived active booked appointments must continue to block conflicting availability and bookings.
+>
+> Restoration must revalidate relevant capacity constraints.
+>
+> ### 8. Automated tests
+>
+> Cover:
+> - Booking updates the existing row.
+> - Booking does not create another appointment.
+> - Repeated and concurrent booking attempts.
+> - Valid status transitions.
+> - Invalid and skipped transitions.
+> - Cancellation without a reason.
+> - Cancellation after check-in.
+> - No-show before and after scheduled start.
+> - Unauthorized provider actions.
+> - Direct cross-provider HTTP requests.
+> - Reassignment success and overlap rejection.
+> - Archive and restoration behavior.
+> - Audit event correctness.
+> - Transaction rollback when a mutation or audit write fails.
+> - CSRF and HTTP method enforcement.
+>
+> Preserve all existing tests.
+>
+> ## Constraints
+>
+> - Reuse existing services and permission helpers.
+> - Do not introduce unnecessary dependencies or abstractions.
+> - Do not implement supporting-provider assignments or visit notes yet.
+> - Do not implement advanced search, bulk availability, alerts or dashboard analytics.
+> - Do not claim PostgreSQL concurrency behavior has been verified unless it has actually been tested.
+> - Do not commit or push automatically.
+>
+> ## After implementation
+>
+> Run the full test suite, Django system checks and migration consistency checks.
+>
+> Update PROGRESS.md and all relevant starter documentation. Record actual prompts, mistakes, corrections and technical decisions.
+>
+> Explain the booking transaction, state-transition validation, reassignment collision checks, permission enforcement and audit event creation in beginner-friendly language.
+>
+> Report actual implementation time, test results and remaining limitations.
+>
+> Stop after completing Task 6.
+
+### What you got
+
+Codex implemented same-row booking, the guarded appointment lifecycle, reassignment, archive and restore, and an event table with atomic writes. It added tests for direct permission checks, state changes, rollback and concurrent booking using a separate SQLite file. Only the prompt's Markdown line continuation escapes were removed in the transcription above.
+
+### What you corrected
+
+The first suite passed, but review found that posting a status directly to an unbooked slot returned 404 without explaining the booking requirement. The status service now tells the user to use the booking form, and the regression test verifies that response. The concurrency test now keeps the project's SQLite transaction settings and changes only the database file. This allows the test to catch a regression in those settings.

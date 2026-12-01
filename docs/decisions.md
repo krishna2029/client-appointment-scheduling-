@@ -46,3 +46,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to reserve time for non-archived `AVAILABLE` slots and for `REQUESTED`, `CONFIRMED` and `CHECKED_IN` bookings, including archived ones. Terminal `COMPLETED`, `NO_SHOW` and `CANCELLED` rows retain history and release capacity.
 - **Rejected** excluding every archived row from collision checks.
 - **Why** Archiving an unbooked slot frees its time. A booked slot still in progress or waiting for a visit must hold its time even if staff later archive the record. Restore checks capacity again before an unbooked slot becomes active.
+
+## Decision 8
+
+- **Chose** reassignment only for non-archived `REQUESTED` and `CONFIRMED` appointments. Check-in marks the point at which the original provider assignment must be preserved.
+- **Considered** allowing reassignment throughout the lifecycle, including while checked in.
+- **Why** A provider change before check-in is a scheduling operation. Keeping the provider fixed from check-in onward preserves who was responsible for the visit. The destination provider's range must be free before the move.
+
+## Decision 9
+
+- **Chose** to save each audit event in the same transaction as its appointment change.
+- **Considered** writing events after the update had committed.
+- **Why** If saving either row fails, both changes roll back. The event always describes a committed appointment change, and the appointment cannot be changed through these services without its event.

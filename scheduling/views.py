@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.models import User
@@ -30,8 +31,10 @@ def patient_detail(request, pk):
 
 @role_required(User.Role.FRONT_DESK)
 @require_http_methods(['GET', 'HEAD', 'POST'])
-def patient_create(request):
-    return _patient_form(request)
+def patient_create(request, slot_pk=None):
+    if slot_pk is not None:
+        get_object_or_404(availability_for(request.user), pk=slot_pk, is_archived=False)
+    return _patient_form(request, slot_pk=slot_pk)
 
 
 @role_required(User.Role.FRONT_DESK)
@@ -40,13 +43,16 @@ def patient_edit(request, pk):
     return _patient_form(request, get_object_or_404(Patient, pk=pk))
 
 
-def _patient_form(request, patient=None):
+def _patient_form(request, patient=None, slot_pk=None):
     data = request.POST if request.method == 'POST' else None
     form = PatientForm(data, instance=patient)
     if form.is_valid():
         saved_patient = form.save()
+        if slot_pk is not None:
+            booking_url = reverse('scheduling:appointment_book', args=[slot_pk])
+            return redirect(f'{booking_url}?patient={saved_patient.pk}')
         return redirect('scheduling:patient_detail', pk=saved_patient.pk)
-    return render(request, 'scheduling/patient_form.html', {'form': form, 'patient': patient})
+    return render(request, 'scheduling/patient_form.html', {'form': form, 'patient': patient, 'slot_pk': slot_pk})
 
 
 @role_required(User.Role.FRONT_DESK)

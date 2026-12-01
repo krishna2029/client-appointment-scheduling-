@@ -8,15 +8,33 @@ from django.utils import timezone
 
 from accounts.models import User
 
-from .models import Appointment
+from .models import Appointment, AppointmentEvent, Patient
+
+
+Status = Appointment.Status
+ACTIVE_BOOKING_STATUSES = (Status.REQUESTED, Status.CONFIRMED, Status.CHECKED_IN)
+REASSIGNABLE_STATUSES = (Status.REQUESTED, Status.CONFIRMED)
+BOOKED_TRANSITIONS = {
+    Status.REQUESTED: (Status.CONFIRMED, Status.CANCELLED),
+    Status.CONFIRMED: (Status.CHECKED_IN, Status.NO_SHOW, Status.CANCELLED),
+    Status.CHECKED_IN: (Status.COMPLETED,),
+}
+PROVIDER_TARGETS = (Status.CHECKED_IN, Status.COMPLETED, Status.NO_SHOW)
 
 
 def availability_for(actor):
-    slots = Appointment.objects.filter(status=Appointment.Status.AVAILABLE)
+    return appointments_for(actor).filter(status=Status.AVAILABLE)
+
+
+def booked_appointments_for(actor):
+    return appointments_for(actor).exclude(status=Status.AVAILABLE)
+
+
+def appointments_for(actor):
     if actor.role == User.Role.FRONT_DESK:
-        return slots
+        return Appointment.objects.all()
     if actor.role == User.Role.PROVIDER:
-        return slots.filter(provider=actor)
+        return Appointment.objects.filter(provider=actor)
     raise PermissionDenied
 
 
@@ -33,9 +51,7 @@ def validate_time_range(starts_at, duration_minutes):
 
 def validate_no_overlap(*, provider_id, starts_at, ends_at, exclude_id=None):
     """Check capacity while holding the scheduling transaction and provider lock."""
-    reserves_time = Q(status=Appointment.Status.AVAILABLE, is_archived=False) | Q(status__in=(
-        Appointment.Status.REQUESTED, Appointment.Status.CONFIRMED, Appointment.Status.CHECKED_IN,
-    ))
+    reserves_time = Q(status=Status.AVAILABLE, is_archived=False) | Q(status__in=ACTIVE_BOOKING_STATUSES)
     candidates = Appointment.objects.filter(reserves_time, provider_id=provider_id, starts_at__lt=ends_at)
     if exclude_id is not None:
         candidates = candidates.exclude(pk=exclude_id)
@@ -53,17 +69,16 @@ def lock_providers(*provider_ids):
     }
 
 
-def _lock_availability(actor, slot_id, new_provider_id=None):
-    slots = availability_for(actor)
-    original = get_object_or_404(slots.only('provider_id'), pk=slot_id)
+def _lock_appointment(appointments, appointment_id, new_provider_id=None):
+    original = get_object_or_404(appointments.only('provider_id'), pk=appointment_id)
     provider_ids = [original.provider_id]
     if new_provider_id is not None:
         provider_ids.append(new_provider_id)
     providers = lock_providers(*provider_ids)
-    slot = get_object_or_404(slots.select_for_update(), pk=slot_id)
-    if slot.provider_id != original.provider_id:
-        raise ValidationError('The provider changed while you were editing. Reload the slot and try again.')
-    return slot, providers
+    appointment = get_object_or_404(appointments.select_for_update(), pk=appointment_id)
+    if appointment.provider_id != original.provider_id:
+        raise ValidationError('The provider changed during this request. Reload the schedule and try again.')
+    return appointment, providers
 
 
 def _require_provider(providers, provider_id):
@@ -82,7 +97,7 @@ def save_availability(*, actor, provider_id, starts_at, duration_minutes, slot_i
         providers = lock_providers(provider_id)
         slot = Appointment()
     else:
-        slot, providers = _lock_availability(actor, slot_id, new_provider_id=provider_id)
+        slot, providers = _lock_appointment(availability_for(actor), slot_id, new_provider_id=provider_id)
 
     _require_provider(providers, provider_id)
     if not slot.is_archived:
@@ -96,13 +111,141 @@ def save_availability(*, actor, provider_id, starts_at, duration_minutes, slot_i
 
 @transaction.atomic
 def set_availability_archived(*, actor, slot_id, archived):
-    slot, providers = _lock_availability(actor, slot_id)
+    slot, providers = _lock_appointment(availability_for(actor), slot_id)
     if slot.is_archived == archived:
         return slot
     if not archived:
         _require_provider(providers, slot.provider_id)
-        ends_at = validate_time_range(slot.starts_at, slot.duration_minutes)
-        validate_no_overlap(provider_id=slot.provider_id, starts_at=slot.starts_at, ends_at=ends_at)
+        _check_appointment_capacity(slot, provider_id=slot.provider_id)
     slot.is_archived = archived
     slot.save(update_fields=['is_archived', 'updated_at'])
     return slot
+
+
+def _require_front_desk(actor):
+    if actor.role != User.Role.FRONT_DESK:
+        raise PermissionDenied
+
+
+def _check_appointment_capacity(appointment, *, provider_id):
+    ends_at = validate_time_range(appointment.starts_at, appointment.duration_minutes)
+    validate_no_overlap(
+        provider_id=provider_id, starts_at=appointment.starts_at, ends_at=ends_at, exclude_id=appointment.pk,
+    )
+
+
+def _record_event(appointment, actor, event_type, old_value, new_value):
+    AppointmentEvent.objects.create(
+        appointment=appointment, actor=actor, event_type=event_type, old_value=old_value, new_value=new_value,
+    )
+
+
+@transaction.atomic
+def book_appointment(*, actor, appointment_id, patient_id):
+    _require_front_desk(actor)
+    appointment, providers = _lock_appointment(Appointment.objects.all(), appointment_id)
+    if appointment.status != Status.AVAILABLE:
+        raise ValidationError('This slot is already booked.')
+    if appointment.is_archived:
+        raise ValidationError('Restore this archived slot before booking it.')
+    if not Patient.objects.filter(pk=patient_id).exists():
+        raise ValidationError('Choose an existing patient.')
+    _require_provider(providers, appointment.provider_id)
+    _check_appointment_capacity(appointment, provider_id=appointment.provider_id)
+
+    appointment.patient_id = patient_id
+    appointment.status = Status.REQUESTED
+    appointment.save(update_fields=['patient', 'status', 'updated_at'])
+    _record_event(
+        appointment, actor, AppointmentEvent.Type.STATUS_CHANGED,
+        {'status': Status.AVAILABLE, 'patient_id': None}, {'status': Status.REQUESTED, 'patient_id': patient_id},
+    )
+    return appointment
+
+
+def _can_target_status(actor, status):
+    return actor.role == User.Role.FRONT_DESK or (
+        actor.role == User.Role.PROVIDER and status in PROVIDER_TARGETS
+    )
+
+
+def available_status_actions(appointment, actor):
+    return [
+        status for status in BOOKED_TRANSITIONS.get(appointment.status, ())
+        if _can_target_status(actor, status) and (status != Status.NO_SHOW or timezone.now() > appointment.starts_at)
+    ]
+
+
+@transaction.atomic
+def change_appointment_status(*, actor, appointment_id, target, cancellation_reason=''):
+    if not _can_target_status(actor, target):
+        raise PermissionDenied
+    appointment, _ = _lock_appointment(appointments_for(actor), appointment_id)
+    previous = Status(appointment.status)
+    if previous == Status.AVAILABLE:
+        raise ValidationError('Book this slot through the booking form before changing its status.')
+    if target not in BOOKED_TRANSITIONS.get(previous, ()):
+        if previous not in BOOKED_TRANSITIONS:
+            raise ValidationError(f'{previous.label} is a terminal status. No further changes are allowed.')
+        label = dict(Status.choices).get(target, target)
+        raise ValidationError(f'Cannot change an appointment from {previous.label} to {label}.')
+    if target == Status.NO_SHOW and timezone.now() <= appointment.starts_at:
+        raise ValidationError('No-show can only be recorded after the scheduled start time.')
+
+    new_value = {'status': target}
+    if target == Status.CANCELLED:
+        reason = cancellation_reason.strip()
+        if not reason:
+            raise ValidationError('Enter a cancellation reason.')
+        appointment.cancellation_reason = reason
+        new_value['cancellation_reason'] = reason
+
+    appointment.status = target
+    appointment.save(update_fields=['status', 'cancellation_reason', 'updated_at'])
+    _record_event(appointment, actor, AppointmentEvent.Type.STATUS_CHANGED, {'status': previous}, new_value)
+    return appointment
+
+
+def can_reassign(appointment):
+    return appointment.status in REASSIGNABLE_STATUSES and not appointment.is_archived
+
+
+@transaction.atomic
+def reassign_appointment(*, actor, appointment_id, provider_id):
+    _require_front_desk(actor)
+    appointment, providers = _lock_appointment(booked_appointments_for(actor), appointment_id, provider_id)
+    if not can_reassign(appointment):
+        raise ValidationError('Only non-archived requested or confirmed appointments can be reassigned.')
+    _require_provider(providers, provider_id)
+    if appointment.provider_id == provider_id:
+        raise ValidationError('Choose a different provider.')
+    _check_appointment_capacity(appointment, provider_id=provider_id)
+
+    previous_provider_id = appointment.provider_id
+    appointment.provider_id = provider_id
+    appointment.save(update_fields=['provider', 'updated_at'])
+    _record_event(
+        appointment, actor, AppointmentEvent.Type.PROVIDER_REASSIGNED,
+        {'provider_id': previous_provider_id}, {'provider_id': provider_id},
+    )
+    return appointment
+
+
+@transaction.atomic
+def set_booking_archived(*, actor, appointment_id, archived):
+    _require_front_desk(actor)
+    appointment, providers = _lock_appointment(booked_appointments_for(actor), appointment_id)
+    if appointment.is_archived == archived:
+        return appointment
+    if not archived and appointment.status in ACTIVE_BOOKING_STATUSES:
+        _require_provider(providers, appointment.provider_id)
+        _check_appointment_capacity(appointment, provider_id=appointment.provider_id)
+
+    previous = appointment.is_archived
+    appointment.is_archived = archived
+    appointment.save(update_fields=['is_archived', 'updated_at'])
+    _record_event(
+        appointment, actor, AppointmentEvent.Type.ARCHIVE_CHANGED,
+        {'is_archived': previous}, {'is_archived': archived},
+    )
+    return appointment

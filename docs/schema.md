@@ -62,3 +62,18 @@ The patient list uses a case-insensitive substring query over name and phone. At
 One provider and one patient can each be referenced by many appointments. Django protects those referenced rows from deletion. Database checks require a positive duration, a known status, and an empty patient field for `AVAILABLE` or a patient for any booked status. The service checks that the scheduling account has the provider role and that active ranges are free. Start times are stored as UTC instants, and end times are derived from start plus elapsed minutes.
 
 The `(provider_id, starts_at)` index narrows the candidate ranges for overlap checks. The `(status, starts_at)` index supports schedule queries by status and start. The overlap query filters candidates in SQL and checks their derived end times in Python. At higher volume, measure how many rows that second step scans for a busy provider.
+
+## Appointment events
+
+`scheduling.0003_appointmentevent` creates `scheduling_appointmentevent`.
+
+| Column | Django field type |
+|---|---|
+| `id` | `BigAutoField`, primary key |
+| `appointment_id` | Required `ForeignKey` to an appointment with `PROTECT` |
+| `actor_id` | Required `ForeignKey` to the acting user with `PROTECT` |
+| `event_type` | `CharField(40)` with status, provider reassignment and archive choices |
+| `old_value`, `new_value` | Nullable `JSONField` for historical values |
+| `created_at` | `DateTimeField`, set on creation |
+
+Each appointment and each acting user can have many events. An index on `(appointment_id, created_at)` supports chronological timeline reads. Event data deliberately snapshots changes, including the status, a patient ID on booking, a cancellation reason, provider IDs on reassignment or the archive flag. Service code writes the matching payload and appointment update atomically. Foreign keys preserve the appointment and actor references, and application and admin routes expose no event editing or deletion.

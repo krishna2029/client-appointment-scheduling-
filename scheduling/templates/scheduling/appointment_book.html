@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Book patient | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 42rem;">
+  <div class="card-body p-4">
+    <h1 class="h3">Book patient</h1>
+    <p class="text-body-secondary">{{ slot.provider.get_full_name|default:slot.provider.email }} · {{ slot.starts_at|date:"Y-m-d H:i T" }} · {{ slot.duration_minutes }} min</p>
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% if slot.status == 'AVAILABLE' and not slot.is_archived %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          {{ form.patient.label_tag }}
+          {{ form.patient }}
+          <div class="text-danger">{{ form.patient.errors }}</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Book patient</button>
+        <a class="btn btn-link" href="{% url 'scheduling:booking_patient_create' slot.pk %}">Create patient</a>
+      </form>
+    {% elif not form.non_field_errors %}
+      <p class="alert alert-warning">{% if slot.status != 'AVAILABLE' %}This slot is already booked.{% else %}Restore this archived slot before booking it.{% endif %}</p>
+    {% endif %}
+    <a class="d-inline-block mt-3" href="{% if slot.status == 'AVAILABLE' %}{% url 'scheduling:availability_detail' slot.pk %}{% else %}{% url 'scheduling:appointment_detail' slot.pk %}{% endif %}">Back to details</a>
+  </div>
+</section>
+{% endblock %}

@@ -24,3 +24,7 @@ Verified the previous commit and applied migrations, then built patient records,
 ## 1 December 2026 — Provider availability
 
 Reviewed the Task 4 baseline, then built the appointment model and transactional availability service before adding forms, role checks and templates. Reviewed and applied the migration, ran the complete suite and exercised simultaneous writes in a disposable SQLite database. The session took about seven minutes. No slice-specific estimate was recorded. Booking and status changes are the next slice.
+
+## 1 December 2026 — Appointment booking and status lifecycle
+
+Reviewed the committed availability slice and reused its provider locks and overlap checks. Implemented the transition and audit rules, connected the appointment pages, and verified the migration, rollback behavior and a booking race. The session took about nine minutes. No slice-specific estimate was recorded. Supporting providers and visit notes are the next slice.

@@ -63,3 +63,20 @@ class Appointment(models.Model):
     @property
     def ends_at(self):
         return self.starts_at.astimezone(UTC) + timedelta(minutes=self.duration_minutes)
+
+
+class AppointmentEvent(models.Model):
+    class Type(models.TextChoices):
+        STATUS_CHANGED = 'STATUS_CHANGED', 'Status changed'
+        PROVIDER_REASSIGNED = 'PROVIDER_REASSIGNED', 'Provider reassigned'
+        ARCHIVE_CHANGED = 'ARCHIVE_CHANGED', 'Archive changed'
+
+    appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT, related_name='events')
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    event_type = models.CharField(max_length=40, choices=Type.choices)
+    old_value = models.JSONField(null=True, blank=True)
+    new_value = models.JSONField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['appointment', 'created_at'], name='appt_event_appt_time_idx')]

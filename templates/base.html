@@ -14,6 +14,7 @@
       {% if user.role == 'FRONT_DESK' or user.role == 'PROVIDER' %}
         <nav class="nav me-auto" aria-label="Clinic">
           <a class="nav-link px-2" href="{% url 'scheduling:availability_list' %}">Availability</a>
+          <a class="nav-link px-2" href="{% url 'scheduling:appointment_list' %}">Appointments</a>
           {% if user.role == 'FRONT_DESK' %}
             <a class="nav-link px-2" href="{% url 'scheduling:patient_list' %}">Patients</a>
             <a class="nav-link px-2" href="{% url 'scheduling:provider_list' %}">Providers</a>
@@ -29,6 +30,9 @@
     </div>
   </header>
   <main class="container py-4 py-md-5">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+    {% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

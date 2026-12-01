@@ -51,3 +51,32 @@ class AvailabilityForm(forms.Form):
 
     def clean_provider(self):
         return self.cleaned_data['provider'] or self.actor
+
+
+class PatientChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, patient):
+        return f'{patient.name} ({patient.phone})'
+
+
+class BookingForm(forms.Form):
+    patient = PatientChoiceField(
+        queryset=Patient.objects.order_by('name', 'pk'),
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+
+class AppointmentStatusForm(forms.Form):
+    status = forms.ChoiceField(choices=Appointment.Status.choices)
+    cancellation_reason = forms.CharField(required=False)
+
+
+class ReassignmentForm(forms.Form):
+    provider = forms.ModelChoiceField(
+        queryset=User.objects.filter(role=User.Role.PROVIDER).order_by('email'),
+        label='New provider',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    def __init__(self, *args, appointment, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['provider'].queryset = self.fields['provider'].queryset.exclude(pk=appointment.provider_id)

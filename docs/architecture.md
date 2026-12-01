@@ -31,8 +31,18 @@ When front-desk staff add or edit a patient, the view checks the account role, a
 
 ## Provider availability
 
-An availability slot is an `Appointment` with status `AVAILABLE` and an empty patient field. Front-desk staff can manage any provider's availability. Providers can manage their own slots. The availability routes check the account role, scope all reads to the allowed slots and use CSRF-protected POST requests for writes. The write service checks ownership and provider role again. Booked rows are outside the availability routes.
+An availability slot is an `Appointment` with status `AVAILABLE` and an empty patient field. Front-desk staff can manage any provider's availability. Providers can manage their own slots. The availability routes check the account role, scope all reads to the allowed slots and use CSRF-protected POST requests for writes. The write service checks ownership and provider role again. Booked rows have a separate list and detail page.
 
 When a user saves a slot, the form parses the start in the configured clinic timezone (UTC in local settings) and requires a positive duration. Inside a transaction, the service checks the selected provider's calendar and saves the row if the range is free. Two slots overlap when the existing slot starts before the proposed end and ends after the proposed start. Strict comparisons let an appointment begin exactly when the previous one ends. Edits exclude the current slot from the check. An archived unbooked slot can be edited, but must pass the same overlap check on restore.
 
 PostgreSQL is expected to lock the provider rows in primary-key order before locking or re-reading an existing slot. A move between providers takes both locks. Future booking and reassignment writers must follow that order and run the same collision check inside their transactions. SQLite uses an immediate write transaction so writes are serialized at the database level. It has no row-level `SELECT FOR UPDATE` locking.
+
+## Booking, lifecycle and audit
+
+Front desk opens an available slot, selects a patient and submits a CSRF-protected POST. The booking service starts a transaction, locks the provider and re-reads the appointment, then checks that the row is still available and unarchived. It checks the provider's schedule, updates that row to `REQUESTED` and writes a status-change event before committing. A simultaneous request must re-read the row before writing and receives an already-booked error if the first request won.
+
+The status service checks the current state against a transition table. Front desk can confirm or cancel, and both front desk and the scheduling provider can check in, complete and mark no-show in the allowed states. Cancellation requires a reason, no-show requires the current time to be strictly after the scheduled start, and the three terminal statuses have no outgoing transitions. List and detail queries scope providers to their own appointments. The backend also checks the action's role and locks a row scoped to that user before mutating it.
+
+Front desk may reassign a non-archived `REQUESTED` or `CONFIRMED` row. Reassignment locks both providers in primary-key order, checks the destination's calendar and updates the provider on the same row. Archiving only changes visibility. Active booked appointments continue to reserve their time, and restoring one checks its range again. Restoring a terminal row makes its history visible without reserving capacity. Authorized status changes can still be recorded on archived bookings.
+
+Booking, status changes, reassignment and archive toggles create events in the same transaction as the appointment update. The event includes the acting user and old and new values. A failed event write rolls back the appointment change. Events have no edit or delete views and no Django admin registration. The timeline display is scheduled for a later slice.
