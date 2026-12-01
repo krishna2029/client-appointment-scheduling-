@@ -80,3 +80,26 @@ class ReassignmentForm(forms.Form):
     def __init__(self, *args, appointment, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['provider'].queryset = self.fields['provider'].queryset.exclude(pk=appointment.provider_id)
+
+
+class SupportingProviderForm(forms.Form):
+    provider = forms.ModelChoiceField(
+        queryset=User.objects.filter(role=User.Role.PROVIDER).order_by('email'),
+        label='Supporting provider',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    def __init__(self, *args, appointment=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if appointment is not None:
+            providers = self.fields['provider'].queryset
+            self.fields['provider'].queryset = providers.exclude(pk=appointment.provider_id).exclude(
+                supported_appointments=appointment,
+            )
+
+
+class VisitNoteForm(forms.Form):
+    content = forms.CharField(
+        label='Visit note',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
+    )

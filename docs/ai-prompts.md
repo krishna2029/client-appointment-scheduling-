@@ -400,3 +400,93 @@ Codex implemented same-row booking, the guarded appointment lifecycle, reassignm
 ### What you corrected
 
 The first suite passed, but review found that posting a status directly to an unbooked slot returned 404 without explaining the booking requirement. The status service now tells the user to use the booking form, and the regression test verifies that response. The concurrency test now keeps the project's SQLite transaction settings and changes only the database file. This allows the test to catch a regression in those settings.
+
+## Add supporting providers and visit notes
+
+### Prompt
+
+> Proceed with Task 7 — Supporting Providers and Visit Notes.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, README.md and the relevant starter documentation.
+>
+> Task 6 has been completed with 56 passing automated tests, successful SQLite booking concurrency verification and atomic appointment audit writes.
+>
+> Verify that the previous implementation has been reviewed and committed before proceeding.
+>
+> Inspect the existing Appointment, User, Patient and AppointmentEvent models, scheduling services, role permission helpers and appointment views.
+>
+> ## 1. SupportingProvider model
+>
+> Implement the approved junction model:
+>
+> - appointment: ForeignKey to Appointment
+> - provider: ForeignKey to the custom User model
+> - assigned_at: automatic creation timestamp
+> - Unique database constraint on appointment and provider
+>
+> Implement the many-to-many relationship using this explicit intermediate model.
+>
+> ## 2. Supporting-provider management
+>
+> - Front desk can add or remove supporting providers from booked appointments.
+> - Only users with the PROVIDER role can be assigned.
+> - Reject duplicate assignments.
+> - Reject assigning the scheduling provider as a supporting provider.
+> - Preserve appointment identity and existing history.
+> - Use transaction-aware service functions.
+> - Ensure reassignment cannot leave the new scheduling provider duplicated as a supporting provider. Define and document a consistent policy.
+>
+> Do not automatically grant supporting providers scheduling capacity or status-changing permissions.
+>
+> ## 3. Provider appointment visibility
+>
+> Extend existing appointment querysets and detail permissions so providers can see appointments where they are:
+>
+> - The scheduling provider, OR
+> - An assigned supporting provider.
+>
+> Prevent duplicate appointments in query results.
+>
+> Supporting providers must not be able to confirm, cancel, check in, complete, mark no-show, reassign or archive booked appointments merely because they have gained read access.
+>
+> Keep appointment visibility checks separate from mutation permission checks.
+>
+> ## 4. VisitNote model
+>
+> Implement:
+>
+> - appointment: ForeignKey to Appointment
+> - author: ForeignKey to User
+> - content: required TextField
+> - created_at: automatic creation timestamp
+> - updated_at: automatic modification timestamp
+>
+> Preserve historical references using the approved deletion protection policy.
+>
+> ## 5. Visit-note functionality
+>
+> - Scheduling providers and assigned supporting providers can add notes to booked appointments they are authorized to access.
+> - Providers can edit only notes they authored, subject to appointment access rules.
+> - Front desk can read notes but cannot create or edit provider observations.
+> - Display all visit notes in chronological order, including author and timestamps.
+> - Reject empty or whitespace-only notes.
+> - Do not implement note deletion.
+>
+> Document how archived appointments and removed supporting-provider assignments affect note editing. Preserve existing notes regardless of assignment changes.
+>
+> ## 6. Audit event integration
+>
+> Extend the existing AppointmentEvent model and services to record:
+>
+> - Supporting provider added.
+> - Supporting provider removed.
+> - Visit note added, including author, timestamp and note identifier.
+> - Visit note updated, as
+
+### What you got
+
+Codex verified the Task 6 baseline and implemented care-team assignments, separate read scope, author-only note writes and atomic audit events. The received prompt ended after “as”. Note updates were recorded with the same identity and timestamp metadata as additions, with old and new metadata for edits. Note text stays in the visit note table.
+
+### What you corrected
+
+The first full test run passed all 69 tests. No test-driven corrections were needed in this slice.

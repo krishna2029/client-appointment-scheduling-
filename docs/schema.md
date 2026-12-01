@@ -77,3 +77,16 @@ The `(provider_id, starts_at)` index narrows the candidate ranges for overlap ch
 | `created_at` | `DateTimeField`, set on creation |
 
 Each appointment and each acting user can have many events. An index on `(appointment_id, created_at)` supports chronological timeline reads. Event data deliberately snapshots changes, including the status, a patient ID on booking, a cancellation reason, provider IDs on reassignment or the archive flag. Service code writes the matching payload and appointment update atomically. Foreign keys preserve the appointment and actor references, and application and admin routes expose no event editing or deletion.
+
+## Care team and visit notes
+
+`scheduling.0004_care_team_and_notes` adds the explicit `Appointment.supporting_providers` relationship and extends the event types with supporting-provider addition and removal and note creation and updates.
+
+| Table | Columns and Django field types |
+|---|---|
+| `scheduling_supportingprovider` | `id` (`BigAutoField`), `appointment_id` and `provider_id` (required protected foreign keys), `assigned_at` (`DateTimeField`, set on creation) |
+| `scheduling_visitnote` | `id` (`BigAutoField`), `appointment_id` and `author_id` (required protected foreign keys), `content` (required `TextField`), `created_at` and `updated_at` (`DateTimeField`, set on creation and standard saves respectively) |
+
+`SupportingProvider` is the join table for the appointment-to-provider many-to-many relationship. The database enforces uniqueness on `(appointment_id, provider_id)`. The service verifies the provider role and prevents the scheduling provider from also holding the supporting assignment. Notes belong to one appointment and one author. They sort by `created_at` and then primary key. Assignment removal leaves note and audit rows intact. Notes have protected references to both the appointment and the author.
+
+Assignment events retain the provider ID and assignment timestamp. Note events retain the note ID, author ID, and creation and update timestamps. Note updates store metadata from before and after the edit. The note body lives in the note table.

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{% if note %}Edit visit note{% else %}Add visit note{% endif %} | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-7 col-xl-6">
+    <section class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4">{% if note %}Edit visit note{% else %}Add visit note{% endif %}</h1>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            {{ form.content.label_tag }}
+            {{ form.content }}
+            <div class="text-danger">{{ form.content.errors }}</div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save note</button>
+          <a class="btn btn-outline-secondary" href="{% url 'scheduling:appointment_detail' appointment.pk %}">Cancel</a>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

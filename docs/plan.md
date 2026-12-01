@@ -28,3 +28,7 @@ Reviewed the Task 4 baseline, then built the appointment model and transactional
 ## 1 December 2026 — Appointment booking and status lifecycle
 
 Reviewed the committed availability slice and reused its provider locks and overlap checks. Implemented the transition and audit rules, connected the appointment pages, and verified the migration, rollback behavior and a booking race. The session took about nine minutes. No slice-specific estimate was recorded. Supporting providers and visit notes are the next slice.
+
+## 1 December 2026 — Supporting providers and visit notes
+
+Verified the committed booking baseline, then added the care-team relationship, notes and audit payloads. Kept appointment read access separate from scheduling permissions, and verified the assignment and note workflows and rollback before moving on. The session took about six minutes. No slice-specific estimate was recorded. The server-side appointment list is next.

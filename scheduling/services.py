@@ -2,13 +2,13 @@ from datetime import UTC, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from accounts.models import User
 
-from .models import Appointment, AppointmentEvent, Patient
+from .models import Appointment, AppointmentEvent, Patient, SupportingProvider, VisitNote
 
 
 Status = Appointment.Status
@@ -28,6 +28,17 @@ def availability_for(actor):
 
 def booked_appointments_for(actor):
     return appointments_for(actor).exclude(status=Status.AVAILABLE)
+
+
+def visible_booked_appointments_for(actor):
+    """Read access can include a supporting assignment without granting schedule changes."""
+    booked = Appointment.objects.exclude(status=Status.AVAILABLE)
+    if actor.role == User.Role.FRONT_DESK:
+        return booked
+    if actor.role == User.Role.PROVIDER:
+        assigned = SupportingProvider.objects.filter(appointment_id=OuterRef('pk'), provider_id=actor.pk)
+        return booked.filter(Q(provider=actor) | Exists(assigned))
+    raise PermissionDenied
 
 
 def appointments_for(actor):
@@ -170,6 +181,8 @@ def _can_target_status(actor, status):
 
 
 def available_status_actions(appointment, actor):
+    if actor.role == User.Role.PROVIDER and appointment.provider_id != actor.pk:
+        return []
     return [
         status for status in BOOKED_TRANSITIONS.get(appointment.status, ())
         if _can_target_status(actor, status) and (status != Status.NO_SHOW or timezone.now() > appointment.starts_at)
@@ -219,6 +232,8 @@ def reassign_appointment(*, actor, appointment_id, provider_id):
     _require_provider(providers, provider_id)
     if appointment.provider_id == provider_id:
         raise ValidationError('Choose a different provider.')
+    if appointment.supporting_assignments.filter(provider_id=provider_id).exists():
+        raise ValidationError('Remove this provider from the supporting team before reassigning the appointment to them.')
     _check_appointment_capacity(appointment, provider_id=provider_id)
 
     previous_provider_id = appointment.provider_id
@@ -249,3 +264,70 @@ def set_booking_archived(*, actor, appointment_id, archived):
         {'is_archived': previous}, {'is_archived': archived},
     )
     return appointment
+
+
+@transaction.atomic
+def add_supporting_provider(*, actor, appointment_id, provider_id):
+    _require_front_desk(actor)
+    appointment, providers = _lock_appointment(booked_appointments_for(actor), appointment_id, provider_id)
+    _require_provider(providers, provider_id)
+    if appointment.provider_id == provider_id:
+        raise ValidationError('The scheduling provider cannot also be a supporting provider.')
+    if appointment.supporting_assignments.filter(provider_id=provider_id).exists():
+        raise ValidationError('This provider is already assigned to the supporting team.')
+
+    assignment = SupportingProvider.objects.create(appointment=appointment, provider_id=provider_id)
+    _record_event(
+        appointment, actor, AppointmentEvent.Type.SUPPORTING_PROVIDER_ADDED, None,
+        {'provider_id': provider_id, 'assigned_at': assignment.assigned_at.isoformat()},
+    )
+
+
+@transaction.atomic
+def remove_supporting_provider(*, actor, appointment_id, provider_id):
+    _require_front_desk(actor)
+    appointment, _ = _lock_appointment(booked_appointments_for(actor), appointment_id)
+    assignment = appointment.supporting_assignments.filter(provider_id=provider_id).first()
+    if assignment is None:
+        raise ValidationError('This provider is no longer assigned to the supporting team.')
+
+    old_value = {'provider_id': provider_id, 'assigned_at': assignment.assigned_at.isoformat()}
+    assignment.delete()
+    _record_event(appointment, actor, AppointmentEvent.Type.SUPPORTING_PROVIDER_REMOVED, old_value, None)
+
+
+def can_write_visit_notes(actor, appointment):
+    return actor.role == User.Role.PROVIDER and not appointment.is_archived
+
+
+def _note_metadata(note):
+    return {
+        'note_id': note.pk,
+        'author_id': note.author_id,
+        'created_at': note.created_at.isoformat(),
+        'updated_at': note.updated_at.isoformat(),
+    }
+
+
+@transaction.atomic
+def save_visit_note(*, actor, appointment_id, content, note_id=None):
+    if actor.role != User.Role.PROVIDER:
+        raise PermissionDenied
+    appointment, _ = _lock_appointment(visible_booked_appointments_for(actor), appointment_id)
+    if not can_write_visit_notes(actor, appointment):
+        raise PermissionDenied('Visit notes on archived appointments are read-only.')
+    content = content.strip()
+    if not content:
+        raise ValidationError('Enter a visit note.')
+
+    if note_id is None:
+        note = VisitNote.objects.create(appointment=appointment, author=actor, content=content)
+        _record_event(appointment, actor, AppointmentEvent.Type.VISIT_NOTE_ADDED, None, _note_metadata(note))
+    else:
+        note = get_object_or_404(appointment.visit_notes, pk=note_id, author=actor)
+        if note.content != content:
+            old_value = _note_metadata(note)
+            note.content = content
+            note.save(update_fields=['content', 'updated_at'])
+            _record_event(appointment, actor, AppointmentEvent.Type.VISIT_NOTE_UPDATED, old_value, _note_metadata(note))
+    return note

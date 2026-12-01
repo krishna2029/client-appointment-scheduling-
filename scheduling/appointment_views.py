@@ -1,16 +1,18 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.models import User
 from accounts.permissions import role_required
 
-from .forms import AppointmentStatusForm, BookingForm, ReassignmentForm
-from .models import Appointment
+from .forms import AppointmentStatusForm, BookingForm, ReassignmentForm, SupportingProviderForm
+from .models import Appointment, SupportingProvider, VisitNote
 from .services import (
     appointments_for, available_status_actions, book_appointment, booked_appointments_for, can_reassign,
-    change_appointment_status, reassign_appointment, set_booking_archived,
+    can_write_visit_notes, change_appointment_status, reassign_appointment, set_booking_archived,
+    visible_booked_appointments_for,
 )
 
 
@@ -27,7 +29,7 @@ ACTION_LABELS = {
 @require_safe
 def appointment_list(request):
     archived = request.GET.get('archived') == '1'
-    appointments = booked_appointments_for(request.user).filter(is_archived=archived)
+    appointments = visible_booked_appointments_for(request.user).filter(is_archived=archived)
     appointments = appointments.select_related('patient', 'provider').order_by('starts_at', 'pk')
     return render(request, 'scheduling/appointment_list.html', {'appointments': appointments, 'archived': archived})
 
@@ -35,7 +37,10 @@ def appointment_list(request):
 @role_required(User.Role.FRONT_DESK, User.Role.PROVIDER)
 @require_safe
 def appointment_detail(request, pk):
-    appointments = booked_appointments_for(request.user).select_related('patient', 'provider')
+    appointments = visible_booked_appointments_for(request.user).select_related('patient', 'provider').prefetch_related(
+        Prefetch('supporting_assignments', queryset=SupportingProvider.objects.select_related('provider').order_by('assigned_at', 'pk')),
+        Prefetch('visit_notes', queryset=VisitNote.objects.select_related('author')),
+    )
     appointment = get_object_or_404(appointments, pk=pk)
     actions = available_status_actions(appointment, request.user)
     at_front_desk = request.user.role == User.Role.FRONT_DESK
@@ -45,6 +50,8 @@ def appointment_detail(request, pk):
         'can_cancel': Status.CANCELLED in actions,
         'at_front_desk': at_front_desk,
         'reassign_form': ReassignmentForm(appointment=appointment) if at_front_desk and can_reassign(appointment) else None,
+        'supporting_form': SupportingProviderForm(appointment=appointment) if at_front_desk else None,
+        'can_write_notes': can_write_visit_notes(request.user, appointment),
     })
 
 

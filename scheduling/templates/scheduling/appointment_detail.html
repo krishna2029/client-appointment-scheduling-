@@ -54,7 +54,7 @@
   </section>
 {% endif %}
 {% if can_cancel %}
-  <section class="card">
+  <section class="card mb-3">
     <div class="card-body p-4">
       <h2 class="h5">Cancel appointment</h2>
       <form method="post" action="{% url 'scheduling:appointment_status' appointment.pk %}">
@@ -66,4 +66,64 @@
     </div>
   </section>
 {% endif %}
+<section class="card mb-3">
+  <div class="card-body p-4">
+    <h2 class="h5">Supporting providers</h2>
+    <ul class="list-group list-group-flush mb-3">
+      {% for assignment in appointment.supporting_assignments.all %}
+        <li class="list-group-item px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span>{{ assignment.provider.get_full_name|default:assignment.provider.email }}</span>
+          {% if at_front_desk %}
+            <form method="post" action="{% url 'scheduling:supporting_provider_remove' appointment.pk assignment.provider_id %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button>
+            </form>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="list-group-item px-0 text-body-secondary">No supporting providers assigned.</li>
+      {% endfor %}
+    </ul>
+    {% if supporting_form %}
+      <form method="post" action="{% url 'scheduling:supporting_provider_add' appointment.pk %}">
+        {% csrf_token %}
+        {{ supporting_form.provider.label_tag }}
+        {{ supporting_form.provider }}
+        <button class="btn btn-outline-primary mt-3" type="submit">Add supporting provider</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+<section class="card">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <h2 class="h5 mb-0">Visit notes</h2>
+      {% if can_write_notes %}
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'scheduling:visit_note_add' appointment.pk %}">Add visit note</a>
+      {% endif %}
+    </div>
+    {% if appointment.is_archived %}<p class="text-body-secondary small">Visit notes are read-only while this appointment is archived.</p>{% endif %}
+    {% for note in appointment.visit_notes.all %}
+      <article class="border-top pt-3 mt-3">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+          <div>
+            <strong>{{ note.author.get_full_name|default:note.author.email }}</strong>
+            <p class="small text-body-secondary mb-2">
+              Created <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y-m-d H:i:s T" }}</time>
+              {% if note.updated_at != note.created_at %}
+                · Updated <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"Y-m-d H:i:s T" }}</time>
+              {% endif %}
+            </p>
+          </div>
+          {% if can_write_notes and note.author_id == user.pk %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'scheduling:visit_note_edit' appointment.pk note.pk %}">Edit note</a>
+          {% endif %}
+        </div>
+        <p class="mb-0 text-break">{{ note.content|linebreaksbr }}</p>
+      </article>
+    {% empty %}
+      <p class="mb-0 text-body-secondary">No visit notes yet.</p>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

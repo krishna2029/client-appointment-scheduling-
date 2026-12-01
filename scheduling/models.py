@@ -31,6 +31,9 @@ class Appointment(models.Model):
 
     provider = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, db_index=False)
     patient = models.ForeignKey(Patient, on_delete=models.PROTECT, null=True, blank=True)
+    supporting_providers = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, through='SupportingProvider', related_name='supported_appointments', blank=True,
+    )
     starts_at = models.DateTimeField()
     duration_minutes = models.PositiveIntegerField()
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.AVAILABLE)
@@ -65,11 +68,37 @@ class Appointment(models.Model):
         return self.starts_at.astimezone(UTC) + timedelta(minutes=self.duration_minutes)
 
 
+class SupportingProvider(models.Model):
+    appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT, related_name='supporting_assignments')
+    provider = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['appointment', 'provider'], name='unique_appointment_supporter'),
+        ]
+
+
+class VisitNote(models.Model):
+    appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT, related_name='visit_notes')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at', 'pk']
+
+
 class AppointmentEvent(models.Model):
     class Type(models.TextChoices):
         STATUS_CHANGED = 'STATUS_CHANGED', 'Status changed'
         PROVIDER_REASSIGNED = 'PROVIDER_REASSIGNED', 'Provider reassigned'
         ARCHIVE_CHANGED = 'ARCHIVE_CHANGED', 'Archive changed'
+        SUPPORTING_PROVIDER_ADDED = 'SUPPORTING_PROVIDER_ADDED', 'Supporting provider added'
+        SUPPORTING_PROVIDER_REMOVED = 'SUPPORTING_PROVIDER_REMOVED', 'Supporting provider removed'
+        VISIT_NOTE_ADDED = 'VISIT_NOTE_ADDED', 'Visit note added'
+        VISIT_NOTE_UPDATED = 'VISIT_NOTE_UPDATED', 'Visit note updated'
 
     appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT, related_name='events')
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

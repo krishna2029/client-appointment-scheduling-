@@ -58,3 +58,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to save each audit event in the same transaction as its appointment change.
 - **Considered** writing events after the update had committed.
 - **Why** If saving either row fails, both changes roll back. The event always describes a committed appointment change, and the appointment cannot be changed through these services without its event.
+
+## Decision 10
+
+- **Chose** to require front desk to explicitly remove a supporting assignment before reassigning the appointment to that provider.
+- **Considered** silently removing the supporting assignment as part of reassignment.
+- **Why** The change of responsibilities is visible and both actions have their own audit event. The service checks this rule inside the transaction.
+
+## Decision 11
+
+- **Chose** to make archived notes read-only and require current appointment access for editing an authored note. Note-edit events retain metadata such as the author and update time.
+- **Considered** keeping note-edit access after removal from the care team and copying each prior note body into the timeline.
+- **Why** Access follows the current care team, while the note and its authorship remain visible to authorized readers. The event records that text was edited and when, while the current text stays in one place.
