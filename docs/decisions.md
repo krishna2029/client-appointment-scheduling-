@@ -34,3 +34,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to seed synthetic accounts with a password supplied through the environment and match seeded records by their fixed demo email addresses.
 - **Rejected** embedding a demo password in the repository or overwriting existing rows on each run.
 - **Why** This keeps the password out of source control and preserves existing credentials and patient edits on reruns. Changing a synthetic email changes how the next run recognizes that row.
+
+## Decision 6
+
+- **Chose** one appointment row for availability and eventual booking, with one transaction-aware service checking provider capacity.
+- **Rejected** a separate slot table or an end timestamp copied into each row.
+- **Why** The slot keeps its ID and history after booking. Computing the end from start and duration removes a field that could get out of sync. A single check can be reused for edits, restores and future booking operations.
+
+## Decision 7
+
+- **Chose** to reserve time for non-archived `AVAILABLE` slots and for `REQUESTED`, `CONFIRMED` and `CHECKED_IN` bookings, including archived ones. Terminal `COMPLETED`, `NO_SHOW` and `CANCELLED` rows retain history and release capacity.
+- **Rejected** excluding every archived row from collision checks.
+- **Why** Archiving an unbooked slot frees its time. A booked slot still in progress or waiting for a visit must hold its time even if staff later archive the record. Restore checks capacity again before an unbooked slot becomes active.

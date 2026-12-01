@@ -20,3 +20,7 @@ Reviewed the committed accounts foundation, wired Django's login and logout view
 ## 30 November 2026 — Patient records and provider directory
 
 Verified the previous commit and applied migrations, then built patient records, the front-desk directory and the synthetic seed command. Reviewed and applied the patient migration, checked migration consistency and ran the full test suite. The session took about five minutes. No slice-specific estimate was recorded. Availability slots are the next slice.
+
+## 1 December 2026 — Provider availability
+
+Reviewed the Task 4 baseline, then built the appointment model and transactional availability service before adding forms, role checks and templates. Reviewed and applied the migration, ran the complete suite and exercised simultaneous writes in a disposable SQLite database. The session took about seven minutes. No slice-specific estimate was recorded. Booking and status changes are the next slice.

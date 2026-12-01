@@ -167,3 +167,89 @@ Codex verified the Task 3 commit and implemented the patient model and migration
 ### What you corrected
 
 The migration checks and all 23 tests passed on the first full run. No test-driven corrections were required in this slice.
+
+## Build provider availability slot management
+
+### Prompt
+
+> Proceed with Task 5 — Provider Availability Slot Management.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, README.md and relevant project documentation.
+>
+> Task 4 has been completed with 23 passing tests. Inspect the current repository and verify the previous changes have been reviewed and committed before proceeding.
+>
+> ## Implementation requirements
+>
+> 1. Create the Appointment model in the existing scheduling app according to the approved schema:
+>    - provider: ForeignKey to the custom User model
+>    - patient: nullable ForeignKey to Patient
+>    - starts_at: timezone-aware DateTimeField
+>    - duration_minutes: PositiveIntegerField
+>    - status: AVAILABLE, REQUESTED, CONFIRMED, CHECKED_IN, COMPLETED, NO_SHOW, CANCELLED
+>    - is_archived: BooleanField
+>    - cancellation_reason: optional TextField
+>    - created_at and updated_at timestamps
+> 2. Add appropriate database constraints, foreign-key deletion protection and indexes as specified in the approved schema.
+> 3. Implement reusable time-range overlap validation. Reject overlapping active slots for the same provider. Allow adjacent slots and simultaneous availability for different providers.
+> 4. Implement a transaction-aware scheduling service that can be reused in later tasks. Respect SQLite's concurrency limitations and prepare the design for PostgreSQL without claiming that SQLite provides row-level locking.
+> 5. Implement availability slot management:
+>    - List available slots.
+>    - Create a slot.
+>    - View slot details.
+>    - Edit an unbooked slot.
+>    - Archive and restore slots.
+>    - Revalidate collisions when restoring slots.
+> 6. Enforce server-side permissions:
+>    - Front desk can create and manage availability for any provider.
+>    - Providers can create and manage their own unbooked availability only.
+>    - Providers must not create or modify slots belonging to other providers.
+>    - Only users with the PROVIDER role can be assigned as the scheduling provider.
+> 7. Use AVAILABLE as the initial status and leave patient unassigned.
+> 8. Archived availability must be excluded from the active schedule but remain stored in the database. Ensure the design will preserve booked appointment history and will not allow archiving an active booked appointment to bypass collision protection in later tasks.
+> 9. Add navigation links and simple Bootstrap templates consistent with the existing interface.
+> 10. Generate, review and apply the migration.
+>
+> ## Automated tests
+>
+> Cover:
+>
+> - Successful slot creation by both roles.
+> - Unauthorized cross-provider creation and modification.
+> - Invalid provider selection.
+> - Invalid duration and date/time inputs.
+> - Overlapping slot rejection.
+> - Adjacent slots allowed.
+> - Identical time slots for different providers allowed.
+> - Editing unbooked slots.
+> - Rejecting schedule edits for booked appointments.
+> - Archive and restore behavior.
+> - Restore collision rejection.
+> - Anonymous access and CSRF enforcement.
+>
+> ## Constraints
+>
+> - Do not implement patient booking or appointment status transitions yet.
+> - Do not create a separate AvailabilitySlot model.
+> - Do not implement bulk availability generation or calendar integration yet.
+> - Do not implement dashboard analytics.
+> - Do not introduce unnecessary dependencies.
+> - Reuse existing authentication and authorization helpers.
+> - Do not commit or push automatically.
+>
+> ## After implementation
+>
+> Run the complete test suite and Django migration consistency checks. Update PROGRESS.md and the relevant starter documentation. Record actual AI prompts and corrections.
+>
+> Explain the Appointment model, overlap detection algorithm, transaction handling, permission checks and each significant implementation decision in beginner-friendly language.
+>
+> Report test results, actual implementation time and remaining limitations.
+>
+> Stop after completing Task 5.
+
+### What you got
+
+Codex verified the Task 4 commit, added the appointment model and migration, and implemented availability forms, routes and templates. The service checks provider scope and reserves time for active bookings even when they are archived. The test suite exercises both clinic roles, invalid inputs, collisions, protected booked rows, archive and restore, CSRF and database constraints.
+
+### What you corrected
+
+The first complete suite passed all 39 tests. No test-driven corrections were needed. The separate file-backed SQLite check also passed.

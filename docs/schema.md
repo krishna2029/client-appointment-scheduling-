@@ -42,3 +42,23 @@ Django's `accounts_user_groups` and `accounts_user_user_permissions` join tables
 The database enforces the primary key and non-null columns. Django validates required values, lengths and the email format in the model form. Phone numbers are stored as text to preserve leading zeros and formatting. Contacts can be shared by multiple patients, so the table has no unique constraint on a contact field. The table currently has no foreign keys. The provider directory uses the existing user table and adds no fields.
 
 The patient list uses a case-insensitive substring query over name and phone. At larger volumes, the unpaginated list and substring scans are the first places to measure. This slice adds no denormalized fields or search indexes.
+
+## Appointments and availability
+
+`scheduling.0002_appointment` creates `scheduling_appointment`.
+
+| Column | Django field type |
+|---|---|
+| `id` | `BigAutoField`, primary key |
+| `provider_id` | Required `ForeignKey` to `accounts_user` with `PROTECT` |
+| `patient_id` | Nullable `ForeignKey` to `scheduling_patient` with `PROTECT` |
+| `starts_at` | Timezone-aware `DateTimeField` |
+| `duration_minutes` | `PositiveIntegerField` |
+| `status` | `CharField(20)`, defaults to `AVAILABLE` |
+| `is_archived` | `BooleanField`, defaults to false |
+| `cancellation_reason` | Optional `TextField`, stored as an empty string when omitted |
+| `created_at`, `updated_at` | `DateTimeField` set on creation and standard saves respectively |
+
+One provider and one patient can each be referenced by many appointments. Django protects those referenced rows from deletion. Database checks require a positive duration, a known status, and an empty patient field for `AVAILABLE` or a patient for any booked status. The service checks that the scheduling account has the provider role and that active ranges are free. Start times are stored as UTC instants, and end times are derived from start plus elapsed minutes.
+
+The `(provider_id, starts_at)` index narrows the candidate ranges for overlap checks. The `(status, starts_at)` index supports schedule queries by status and start. The overlap query filters candidates in SQL and checks their derived end times in Python. At higher volume, measure how many rows that second step scans for a busy provider.

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Availability slot | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<a class="d-inline-block mb-3" href="{% url 'scheduling:availability_list' %}{% if slot.is_archived %}?archived=1{% endif %}">Back to availability</a>
+{% if errors %}
+  <div class="alert alert-danger" role="alert">
+    {% for error in errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}
+<section class="card">
+  <div class="card-body p-4">
+    <h1 class="h2 mb-4">Availability slot</h1>
+    <dl class="row mb-3">
+      <dt class="col-sm-3">Provider</dt><dd class="col-sm-9">{{ slot.provider.get_full_name|default:slot.provider.email }}</dd>
+      <dt class="col-sm-3">Start</dt><dd class="col-sm-9">{{ slot.starts_at|date:"Y-m-d H:i:s T" }}</dd>
+      <dt class="col-sm-3">End</dt><dd class="col-sm-9">{{ slot.ends_at|date:"Y-m-d H:i:s T" }}</dd>
+      <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ slot.duration_minutes }} min</dd>
+      <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{% if slot.is_archived %}Archived{% else %}Available{% endif %}</dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'scheduling:availability_edit' slot.pk %}">Edit slot</a>
+      {% if slot.is_archived %}
+        <form method="post" action="{% url 'scheduling:availability_restore' slot.pk %}">
+          {% csrf_token %}<button class="btn btn-primary" type="submit">Restore slot</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'scheduling:availability_archive' slot.pk %}">
+          {% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Archive slot</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
