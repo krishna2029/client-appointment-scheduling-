@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Availability results | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<h1 class="h3">Availability results</h1>
+<p>{{ provider.get_full_name|default:provider.email }}</p>
+<dl class="row">
+  <dt class="col-sm-3">Candidate slots</dt><dd class="col-sm-9">{{ candidate_count }}</dd>
+  <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ created|length }}</dd>
+  <dt class="col-sm-3">Skipped</dt><dd class="col-sm-9">{{ skipped|length }}</dd>
+</dl>
+<h2 class="h5">Created slots</h2>
+<ul class="list-group mb-4">
+  {% for slot in created %}
+    <li class="list-group-item">
+      <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"Y-m-d H:i T" }}</a>
+      · {{ slot.duration_minutes }} min
+    </li>
+  {% empty %}
+    <li class="list-group-item">No slots were created.</li>
+  {% endfor %}
+</ul>
+<h2 class="h5">Skipped slots</h2>
+<ul class="list-group mb-4">
+  {% for starts_at, reason in skipped %}
+    <li class="list-group-item">
+      <strong>{{ starts_at|date:"Y-m-d H:i T" }}</strong> · {{ provider.get_full_name|default:provider.email }}
+      <div>{{ reason }}</div>
+    </li>
+  {% empty %}
+    <li class="list-group-item">No slots were skipped.</li>
+  {% endfor %}
+</ul>
+<a class="btn btn-primary" href="{% url 'scheduling:availability_list' %}">View availability</a>
+<a class="btn btn-outline-secondary" href="{% url 'scheduling:bulk_availability' %}">Generate another batch</a>
+{% endblock %}

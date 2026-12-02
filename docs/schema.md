@@ -94,3 +94,5 @@ Assignment events retain the provider ID and assignment timestamp. Note events r
 ## Appointment list queries
 
 The paginated list uses the existing appointment and supporting-provider indexes. Timestamp range filters compare the stored `starts_at` directly. The substring search on patient name and computed provider-name ordering are candidates for profiling at higher volumes. This slice adds no tables, columns or indexes.
+
+Bulk availability also writes to the same `scheduling_appointment` table. The daily export reuses the appointment start-time and provider fields and adds no stored export data.

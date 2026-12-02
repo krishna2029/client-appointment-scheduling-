@@ -1,11 +1,18 @@
+import re
 from datetime import UTC, datetime, time, timedelta
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from accounts.models import User
 
 from .models import Appointment, Patient
+from .recurrence import recurring_slot_starts
+
+
+def _local_midnight(day):
+    return datetime.combine(day, time.min, tzinfo=timezone.get_current_timezone()).astimezone(UTC)
 
 
 class PatientForm(forms.ModelForm):
@@ -160,14 +167,88 @@ class AppointmentListFilterForm(forms.Form):
             self.add_error('end_date', 'End date must be on or after the start date.')
             return cleaned
 
-        clinic_timezone = timezone.get_current_timezone()
         for field, date, days, boundary in (
             ('start_date', start_date, 0, 'start_at'), ('end_date', end_date, 1, 'before_at'),
         ):
             if date is not None:
                 try:
-                    midnight = datetime.combine(date + timedelta(days=days), time.min, tzinfo=clinic_timezone)
-                    cleaned[boundary] = midnight.astimezone(UTC)
+                    cleaned[boundary] = _local_midnight(date + timedelta(days=days))
                 except OverflowError:
                     self.add_error(field, 'Date is outside the supported range.')
+        return cleaned
+
+
+class BulkAvailabilityForm(forms.Form):
+    WEEKDAYS = tuple(enumerate(('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')))
+    provider = SchedulingProviderChoiceField(
+        queryset=User.objects.filter(role=User.Role.PROVIDER).order_by('email'),
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    start_date = forms.DateField(
+        input_formats=['%Y-%m-%d'], widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+    )
+    end_date = forms.DateField(
+        input_formats=['%Y-%m-%d'], widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+    )
+    weekdays = forms.TypedMultipleChoiceField(
+        choices=WEEKDAYS, coerce=int, widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+    )
+    blocks = forms.CharField(
+        label='Working time blocks', max_length=1000,
+        help_text='Enter one block per line in HH:MM-HH:MM format. The blocks apply to each selected weekday.',
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': '09:00-12:00\n13:00-17:00'}),
+    )
+    duration_minutes = forms.IntegerField(
+        label='Slot duration (minutes)', min_value=1, max_value=1439,
+        widget=forms.NumberInput(attrs={'class': 'form-control'}),
+    )
+
+    def clean_blocks(self):
+        blocks = []
+        for line in self.cleaned_data['blocks'].splitlines():
+            if not line.strip():
+                continue
+            match = re.fullmatch(r'\s*([0-9]{2}:[0-9]{2})\s*-\s*([0-9]{2}:[0-9]{2})\s*', line)
+            if match is None:
+                raise ValidationError('Enter each time block as HH:MM-HH:MM.')
+            try:
+                start, end = (time.fromisoformat(value) for value in match.groups())
+            except ValueError as error:
+                raise ValidationError('Enter valid local times from 00:00 through 23:59.') from error
+            if start >= end:
+                raise ValidationError('Each time block must end later on the same day.')
+            blocks.append((start, end))
+        blocks.sort()
+        if any(start < previous_end for (_, previous_end), (start, _) in zip(blocks, blocks[1:])):
+            raise ValidationError('Working time blocks cannot overlap.')
+        return blocks
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.errors:
+            cleaned['starts'] = recurring_slot_starts(
+                start_date=cleaned['start_date'], end_date=cleaned['end_date'],
+                weekdays=cleaned['weekdays'], blocks=cleaned['blocks'], duration_minutes=cleaned['duration_minutes'],
+            )
+        return cleaned
+
+
+class DailyScheduleForm(forms.Form):
+    date = forms.DateField(
+        label='Schedule date', input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+    )
+    provider = SchedulingProviderChoiceField(
+        queryset=User.objects.filter(role=User.Role.PROVIDER).order_by('email'), required=False,
+        empty_label='All providers', label='Scheduling provider', widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if 'date' in cleaned:
+            try:
+                cleaned['start_at'] = _local_midnight(cleaned['date'])
+                cleaned['before_at'] = _local_midnight(cleaned['date'] + timedelta(days=1))
+            except OverflowError:
+                self.add_error('date', 'Date is outside the supported range.')
         return cleaned

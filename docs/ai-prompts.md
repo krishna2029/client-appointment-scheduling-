@@ -635,3 +635,170 @@ Codex verified the committed Task 7 baseline and extended the appointment list w
 ### What you corrected
 
 During template review, Codex found that opening the Archived tab with no filters could show the filtered empty-state message. The template now distinguishes active filters from the archive tab and sort parameters. The first full test run passed all 80 tests.
+
+## Generate recurring availability and export a daily schedule
+
+### Prompt
+
+> Proceed with Task 9 — Bulk Availability Generation and Daily Schedule CSV Export.
+>
+> Task 8 was completed with 80 passing tests and committed and pushed as b106ea6. Verify the current repository state before implementation.
+>
+> Inspect the existing Appointment model, scheduling services, overlap detection, transaction handling, role permissions, timezone configuration, forms, views and templates.
+>
+> ## 1. Bulk availability generation
+>
+> Implement a front-desk-only bulk availability form supporting:
+>
+> - Provider selection.
+> - Start date and end date.
+> - Selection of weekdays.
+> - Weekly working time blocks.
+> - Slot duration in minutes.
+>
+> Generate individual AVAILABLE appointment rows for the selected recurring pattern within the inclusive date range.
+>
+> Support multiple weekly time blocks where practical without unnecessary UI complexity.
+>
+> Only generate complete slots that fit inside the selected time blocks. Do not silently create partial-duration slots.
+>
+> Validate date ranges, time blocks, duration, selected weekdays and provider role.
+>
+> Use a reasonable maximum generation range or slot count to prevent accidental excessive requests. Document the chosen limit.
+>
+> Respect the application's timezone and handle invalid or ambiguous local times consistently.
+>
+> ## 2. Reuse existing scheduling services
+>
+> Reuse the existing provider capacity policy, transaction handling and overlap validation.
+>
+> Do not duplicate collision detection logic.
+>
+> For each generated slot:
+>
+> - Create it if no capacity conflict exists.
+> - Skip it if it conflicts with an existing capacity-reserving record.
+> - Preserve the approved behavior of archived active bookings.
+> - Never overwrite or modify existing appointments.
+>
+> Ensure repeated execution of the same pattern does not create duplicate or overlapping slots.
+>
+> Use the existing provider locking strategy and appropriate transaction boundaries. Do not claim PostgreSQL concurrency is verified unless it is actually tested.
+>
+> Distinguish expected collision errors from unexpected database or application failures.
+>
+> ## 3. Generation result
+>
+> After generation, display:
+>
+> - Total candidate slots.
+> - Number of slots successfully created.
+> - Number of slots skipped.
+> - Created slot details.
+> - Skipped slot details, including date, start time, provider and reason.
+>
+> Expected collisions must not prevent unrelated valid slots from being created.
+>
+> Do not report a successful creation unless the database transaction actually committed.
+>
+> ## 4. Daily schedule CSV export
+>
+> Implement a front-desk-only CSV export endpoint.
+>
+> Allow the user to select:
+>
+> - Schedule date.
+> - Optional scheduling provider.
+>
+> Export the authorized active schedule for the selected local date, including relevant available slots and booked appointments.
+>
+> Include useful columns such as:
+>
+> - Appointment ID.
+> - Schedule date.
+> - Start time.
+> - End time or duration.
+> - Scheduling provider.
+> - Patient name, where applicable.
+> - Appointment status.
+>
+> Use Python's built-in csv module and Django HttpResponse.
+>
+> Provide a correct CSV content type and downloadable filename.
+>
+> Handle commas, quotes, Unicode and spreadsheet formula-injection risks safely.
+>
+> Apply permission checks before querying or exporting records.
+>
+> Do not export patient contact information or visit notes unnecessarily.
+>
+> ## 5. Interface
+>
+> Add:
+>
+> - Bulk availability generation page.
+> - Generation results page or section.
+> - Daily CSV export controls.
+> - Appropriate front-desk navigation links.
+>
+> Reuse existing Bootstrap templates and feedback messages.
+>
+> All mutations must use authenticated, authorized, CSRF-protected POST requests.
+>
+> CSV export may use a read-only GET request with validated parameters.
+>
+> ## 6. Automated tests
+>
+> Cover:
+>
+> - Valid recurring slot generation.
+> - Inclusive start and end dates.
+> - Selected weekday behavior.
+> - Multiple time blocks if supported.
+> - Complete slot duration calculations.
+> - Invalid date ranges and time blocks.
+> - Invalid duration and provider selection.
+> - Excessive generation limit.
+> - Existing appointment collisions.
+> - Archived active booking collisions.
+> - Partial success when some slots conflict.
+> - Repeated generation without duplicate slots.
+> - Correct created and skipped counts.
+> - Provider access denial.
+> - CSRF protection.
+> - Daily CSV content, headers and filename.
+> - Date and provider filtering in CSV.
+> - Archived record exclusion from active export.
+> - CSV escaping and Unicode support.
+> - Unauthorized export rejection.
+>
+> Preserve all existing tests.
+>
+> ## Constraints
+>
+> - Reuse existing models and service functions.
+> - Do not introduce another availability model.
+> - Do not introduce unnecessary dependencies.
+> - Do not implement patient recurring treatment appointments.
+> - Do not implement the full audit timeline, alerts or dashboard analytics yet.
+> - Do not commit or push automatically.
+>
+> ## After implementation
+>
+> Run the complete test suite, Django system checks and migration consistency checks.
+>
+> Update PROGRESS.md and relevant starter documentation. Record actual prompts, errors, corrections and technical decisions.
+>
+> Explain the recurring generation algorithm, collision handling, transaction strategy and CSV export process in beginner-friendly language.
+>
+> Report actual implementation time, test results and remaining limitations.
+>
+> Stop after completing Task 9.
+
+### What you got
+
+Codex verified the Task 8 commit and added front-desk bulk generation and CSV export to the existing scheduling app. The batch reuses the capacity check and locks one provider for its transaction. The export reuses local date bounds and limits its columns to scheduling information. Markdown line continuation escapes were omitted from the transcript above.
+
+### What you corrected
+
+The first full run passed all 91 tests. No test-driven corrections were required in this slice.

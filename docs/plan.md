@@ -36,3 +36,7 @@ Verified the committed booking baseline, then added the care-team relationship, 
 ## 2 December 2026 — Server-side appointment list
 
 Verified the Task 7 commit, then extended its scoped appointment list with validated GET filters, sort options and pagination. Ran the full suite and checked the database queries for a rendered page. The session took about five minutes. No slice-specific estimate was recorded. Bulk availability and daily CSV export are next.
+
+## 2 December 2026 — Bulk availability and daily CSV export
+
+Verified the committed appointment list and reused the scheduling conflict policy and local date boundaries. Implemented the recurrence form, batch transaction and CSV export, then verified both paths against SQLite. The session took about six minutes. No slice-specific estimate was recorded. The next slice is the audit timeline display.

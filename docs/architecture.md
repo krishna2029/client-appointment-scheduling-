@@ -64,3 +64,11 @@ The appointment list starts with the authorized booked-appointment QuerySet. For
 Search and filters are GET parameters. A Django form validates provider IDs, statuses, dates and sort options. Invalid filters display errors and suppress the results until corrected. The database applies case-insensitive patient-name matching and timestamp comparisons. Start and end dates are local dates in the configured application timezone. The range runs from the first day's midnight up to the midnight after the last day, so the full last day is included even if its length changes with daylight saving time.
 
 The view chooses ordering from a whitelist and uses the primary key to break ties. Django's paginator counts the filtered rows and fetches up to 20 at a time. `select_related()` joins the patient and scheduling provider in the same page query. Pagination links keep the current filters. Applying the form starts a new request without a page number.
+
+## Bulk availability and daily export
+
+Front desk submits the bulk form as a CSRF-protected POST. The form applies the entered same-day blocks to each selected weekday in the inclusive range, advances by the chosen slot duration and omits any leftover time shorter than a full slot. It accepts up to 93 calendar days and 500 candidate slots. Django checks local wall times for ambiguity and gaps. A candidate that crosses a clock change and would have a different elapsed duration also invalidates the request.
+
+The scheduling service locks the provider once and runs the shared overlap check for each candidate. A conflict is returned as a skipped slot and the service continues. An unexpected write failure rolls back the entire batch. Results are rendered after the transaction commits. Archived active bookings keep their reserved time during the batch.
+
+The CSV view checks the front-desk role before reading appointments. The chosen local date uses the same midnight bounds as the appointment list. The export includes all non-archived rows that start on that day, including availability and booked outcomes. An optional provider filter narrows the result. The CSV contains patient names and omits contact details and visit notes. Python's CSV writer quotes fields, and spreadsheet formula-like name values receive a leading apostrophe. The response is a UTF-8 download with a no-store cache directive.

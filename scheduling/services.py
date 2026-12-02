@@ -9,6 +9,7 @@ from django.utils import timezone
 from accounts.models import User
 
 from .models import Appointment, AppointmentEvent, Patient, SupportingProvider, VisitNote
+from .recurrence import MAX_GENERATION_SLOTS
 
 
 Status = Appointment.Status
@@ -20,6 +21,10 @@ BOOKED_TRANSITIONS = {
     Status.CHECKED_IN: (Status.COMPLETED,),
 }
 PROVIDER_TARGETS = (Status.CHECKED_IN, Status.COMPLETED, Status.NO_SHOW)
+
+
+class AvailabilityConflict(ValidationError):
+    """An otherwise valid slot would overlap existing reserved time."""
 
 
 def availability_for(actor):
@@ -69,7 +74,7 @@ def validate_no_overlap(*, provider_id, starts_at, ends_at, exclude_id=None):
     starts_at = starts_at.astimezone(UTC)
     for appointment in candidates.only('starts_at', 'duration_minutes').iterator():
         if appointment.ends_at > starts_at:
-            raise ValidationError('This time overlaps another slot or active booking for this provider.')
+            raise AvailabilityConflict('This time overlaps another slot or active booking for this provider.')
 
 
 def lock_providers(*provider_ids):
@@ -136,6 +141,29 @@ def set_availability_archived(*, actor, slot_id, archived):
 def _require_front_desk(actor):
     if actor.role != User.Role.FRONT_DESK:
         raise PermissionDenied
+
+
+@transaction.atomic(durable=True)
+def create_bulk_availability(*, actor, provider_id, starts, duration_minutes):
+    _require_front_desk(actor)
+    if len(starts) > MAX_GENERATION_SLOTS:
+        raise ValidationError(f'Generate at most {MAX_GENERATION_SLOTS} complete slots per request.')
+    providers = lock_providers(provider_id)
+    _require_provider(providers, provider_id)
+
+    created = []
+    skipped = []
+    for starts_at in starts:
+        ends_at = validate_time_range(starts_at, duration_minutes)
+        try:
+            validate_no_overlap(provider_id=provider_id, starts_at=starts_at, ends_at=ends_at)
+        except AvailabilityConflict as error:
+            skipped.append((starts_at, error.messages[0]))
+        else:
+            created.append(Appointment.objects.create(
+                provider_id=provider_id, starts_at=starts_at, duration_minutes=duration_minutes,
+            ))
+    return created, skipped
 
 
 def _check_appointment_capacity(appointment, *, provider_id):

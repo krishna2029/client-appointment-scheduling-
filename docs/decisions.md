@@ -82,3 +82,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to compare timestamps against timezone-aware midnight boundaries and to sort with a fixed list of columns and expressions.
 - **Considered** converting every database timestamp to a date during filtering and passing the requested order directly to the database.
 - **Why** The midnight bounds include the entire last local day and keep the timestamp column available for existing indexes. The fixed ordering and primary-key tie-breaker give predictable page boundaries.
+
+## Decision 14
+
+- **Chose** one batch transaction with a provider lock, a 93-day range limit and a 500-candidate limit. The same list of blocks applies to each selected weekday.
+- **Considered** a separate transaction for each slot and a separate editor for every weekday.
+- **Why** A bounded single transaction lets valid slots succeed alongside reported collisions, while a database failure rolls back the batch. Shared blocks keep the form small. Staff can submit another batch when a weekday has different hours.
+
+## Decision 15
+
+- **Chose** a one-day CSV with scheduling fields and patient name, escaped text cells and no patient contact details.
+- **Considered** exporting the full patient record and appointment notes.
+- **Why** The schedule is enough for daily coordination. Limiting fields reduces exposure to sensitive information, and escaping formula-like text reduces the risk of spreadsheet interpretation. [OWASP CSV guidance](https://wstg.owasp.org/latest/11-Injection/20-CSV_Injection/)

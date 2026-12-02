@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Bulk availability | Clinic Scheduler{% endblock %}
+
+{% block content %}
+{% get_current_timezone as clinic_timezone %}
+<section class="card">
+  <div class="card-body p-4">
+    <h1 class="h3">Generate availability</h1>
+    <p class="text-body-secondary">Generate up to {{ max_slots }} complete slots over {{ max_days }} days. Times use the clinic timezone ({{ clinic_timezone }}).</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        {% if field.name == 'weekdays' %}
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6">{{ field.label }}</legend>
+            {% for weekday in field %}
+              <div class="form-check form-check-inline">
+                {{ weekday.tag }}<label class="form-check-label" for="{{ weekday.id_for_label }}">{{ weekday.choice_label }}</label>
+              </div>
+            {% endfor %}
+            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+          </fieldset>
+        {% else %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Generate slots</button>
+      <a class="btn btn-outline-secondary" href="{% url 'scheduling:availability_list' %}">Cancel</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

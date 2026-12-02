@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import appointment_views, care_team_views, views
+from . import appointment_views, care_team_views, schedule_views, views
 
 app_name = 'scheduling'
 
@@ -12,6 +12,7 @@ urlpatterns = [
     path('providers/', views.provider_list, name='provider_list'),
     path('availability/', views.availability_list, name='availability_list'),
     path('availability/new/', views.availability_create, name='availability_create'),
+    path('availability/bulk/', schedule_views.bulk_availability, name='bulk_availability'),
     path('availability/<int:pk>/', views.availability_detail, name='availability_detail'),
     path('availability/<int:pk>/edit/', views.availability_edit, name='availability_edit'),
     path('availability/<int:pk>/archive/', views.availability_archive, name='availability_archive'),
@@ -19,6 +20,7 @@ urlpatterns = [
     path('availability/<int:pk>/book/', appointment_views.appointment_book, name='appointment_book'),
     path('availability/<int:slot_pk>/patient/new/', views.patient_create, name='booking_patient_create'),
     path('appointments/', appointment_views.appointment_list, name='appointment_list'),
+    path('appointments/export/', schedule_views.daily_schedule_csv, name='daily_schedule_csv'),
     path('appointments/<int:pk>/', appointment_views.appointment_detail, name='appointment_detail'),
     path('appointments/<int:pk>/status/', appointment_views.appointment_status, name='appointment_status'),
     path('appointments/<int:pk>/reassign/', appointment_views.appointment_reassign, name='appointment_reassign'),
