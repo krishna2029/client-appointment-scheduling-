@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} | Clinic Scheduler{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h2 mb-1">{{ heading }}</h1>
+  <p class="text-body-secondary mb-0">{{ today|date:"l, j F Y" }} · {{ clinic_timezone }}</p>
+</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+  <div class="col"><div class="card card-body h-100"><h2 class="h6">Appointments today</h2><p class="fs-2 fw-semibold mb-0">{{ kpis.today }}</p></div></div>
+  <div class="col"><div class="card card-body h-100"><h2 class="h6">Patients checked in</h2><p class="fs-2 fw-semibold mb-0">{{ kpis.checked_in }}</p></div></div>
+  <div class="col"><div class="card card-body h-100"><h2 class="h6">No-shows this week</h2><p class="fs-2 fw-semibold mb-0">{{ kpis.no_shows }}</p></div></div>
+  <div class="col"><div class="card card-body h-100"><h2 class="h6">Upcoming confirmed</h2><p class="fs-2 fw-semibold mb-0">{{ kpis.upcoming }}</p></div></div>
+</div>
+
+<h2 class="h4 mb-1">This week’s bookings</h2>
+<p class="text-body-secondary">{{ week_start|date:"j M" }} – {{ week_end|date:"j M Y" }} · Includes archived bookings</p>
+<div class="row row-cols-1 row-cols-lg-2 g-3 mb-4">
+  <section class="col" aria-labelledby="provider-chart-heading">
+    <div class="card card-body h-100">
+      <h3 class="h5" id="provider-chart-heading">By scheduling provider</h3>
+      {% if by_provider %}
+        <div class="position-relative" style="height: 15rem" hidden><canvas id="provider-chart" aria-hidden="true"></canvas></div>
+        <details class="mt-2"><summary>Provider counts</summary>
+          <ul class="list-group list-group-flush mt-2">
+            {% for label, count in by_provider %}<li class="list-group-item px-0 d-flex justify-content-between gap-2"><span>{{ label }}</span><strong>{{ count }}</strong></li>{% endfor %}
+          </ul>
+        </details>
+      {% else %}<p class="text-body-secondary mb-0">No bookings this week.</p>{% endif %}
+    </div>
+  </section>
+  <section class="col" aria-labelledby="status-chart-heading">
+    <div class="card card-body h-100">
+      <h3 class="h5" id="status-chart-heading">By status</h3>
+      {% if by_status %}
+        <div class="position-relative" style="height: 15rem" hidden><canvas id="status-chart" aria-hidden="true"></canvas></div>
+        <details class="mt-2"><summary>Status counts</summary>
+          <ul class="list-group list-group-flush mt-2">
+            {% for label, count in by_status %}<li class="list-group-item px-0 d-flex justify-content-between gap-2"><span>{{ label }}</span><strong>{{ count }}</strong></li>{% endfor %}
+          </ul>
+        </details>
+      {% else %}<p class="text-body-secondary mb-0">No bookings this week.</p>{% endif %}
+    </div>
+  </section>
+</div>
+
+<section class="card card-body" aria-labelledby="weekly-chart-heading">
+  <h2 class="h5" id="weekly-chart-heading">Weekly no-show rate</h2>
+  <p class="text-body-secondary">Eight weeks, including the current week. Rates use scheduled dates and include archived outcomes.</p>
+  {% if has_outcomes %}
+    <div class="position-relative" style="height: 17rem" hidden><canvas id="weekly-chart" aria-hidden="true"></canvas></div>
+  {% else %}<p class="text-body-secondary">No eligible outcomes in these eight weeks.</p>{% endif %}
+  <details class="mt-2"><summary>Weekly rates</summary>
+    <table class="table table-sm mt-2 mb-0">
+      <thead><tr><th scope="col">Week of</th><th scope="col">No-show rate</th></tr></thead>
+      <tbody>{% for week, rate in weekly_rates %}
+        <tr><th scope="row">{{ week|date:"j M Y" }}</th><td>{% if rate is None %}No data{% else %}{{ rate|floatformat:1 }}%{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+{{ charts|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<script defer src="{% static 'dashboard/charts.js' %}"></script>
+{% endblock %}

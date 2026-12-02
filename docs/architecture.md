@@ -19,7 +19,7 @@ A browser requests `/accounts/login/` and submits the email, password and CSRF t
 
 By default, sign-in redirects through `/`, where the account role selects the front-desk or provider dashboard. Django preserves a same-site `next` destination when returning users to the page they requested. Each protected view checks the role independently. An anonymous visitor is sent to sign-in, while an authenticated visitor without the allowed role receives HTTP 403. Django admin access still relies on the staff and superuser flags.
 
-Both dashboards extend the shared Bootstrap template. Its sign-out button submits a CSRF-protected POST to Django's `LogoutView`, which clears the session and returns the browser to sign-in. Bootstrap CSS is loaded from a pinned CDN URL with an integrity hash. The clinic pages use ordinary HTML forms and require no JavaScript. The dashboards currently show placeholders.
+Both dashboards extend the shared Bootstrap template. Its sign-out button submits a CSRF-protected POST to Django's `LogoutView`, which clears the session and returns the browser to sign-in. Bootstrap CSS is loaded from a pinned CDN URL with an integrity hash. The clinic's core forms use ordinary HTML submissions.
 
 ## Patient records and provider directory
 
@@ -82,3 +82,11 @@ Authorized users, including assigned supporters, can read the timeline from the 
 The front-desk alert page and navigation badge use the same QuerySet. It selects `REQUESTED` appointments with a future start at most 24 hours away. The alert page uses its row count for the badge. On other pages the badge runs a count only when rendered. Alerts are computed per request, so time and status changes take effect on the next page load.
 
 Each front-desk user can dismiss an alert with a CSRF-protected POST. The service locks the appointment and rechecks alert eligibility before storing the dismissal. An early dismissal hides an alert until its final hour begins. A dismissal at or after the one-hour threshold hides it through the start. Dismissals are per user. Archived requests still appear while eligible and are labeled Archived. This keeps the unconfirmed reminder visible without putting the appointment back into the active schedule.
+
+## Dashboard analytics
+
+The dashboard starts with the authorized booked-appointment QuerySet. Front desk sees clinic totals, and providers see appointments they schedule or support. An existence check for supporting assignments keeps each appointment at one row. The database uses filtered counts for KPI values and groups by provider, status and scheduled week for the charts. The checked-in KPI counts distinct patients.
+
+Today and week boundaries follow the application timezone. Weeks begin on Monday. The eight-week series includes the current partial week and the previous seven. Today counts all unarchived booked rows scheduled today. Current check-ins and upcoming confirmed appointments also use unarchived bookings. Upcoming means a start strictly after now. Current-week breakdowns count all booked statuses by scheduled date, including archives, and the no-show KPI includes archived outcomes. Available slots are outside the dashboard's booked scope.
+
+The weekly rate is `NO_SHOW / (NO_SHOW + CHECKED_IN + COMPLETED) × 100`, grouped by scheduled week. Archived outcomes remain in that calculation. A week with no eligible outcomes is JSON `null` and displays as No data. Django's `json_script` safely sends aggregate values to Chart.js. The same values are available as dashboard lists and a table.

@@ -106,3 +106,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** one timestamped dismissal per appointment and front-desk user. An early dismissal expires when the final hour begins. A final-hour dismissal lasts through the start.
 - **Considered** sharing one dismissal across all front-desk users and keeping final-hour alerts visible after a second dismissal.
 - **Why** Each user's dismissal is independent, and the timestamp captures the exact boundary without extra alert state or a background job. Archived requests still alert because archive controls schedule visibility and leaves the request unconfirmed.
+
+## Decision 18
+
+- **Chose** to report operational KPIs from the active schedule and scheduled-week outcomes from the full booking history. Weeks start Monday and the series includes this week plus the previous seven.
+- **Considered** using a rolling 56-day window and filtering archived records out of every metric.
+- **Why** Calendar weeks match how staff read their schedules. Preserving archived outcomes keeps historical rates stable when a booking is archived. Counting distinct checked-in patients keeps a patient with two simultaneous check-ins from inflating that headline number.

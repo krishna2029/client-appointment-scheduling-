@@ -1,5 +1,5 @@
 import re
-from datetime import UTC, datetime, time, timedelta
+from datetime import time, timedelta
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -9,10 +9,7 @@ from accounts.models import User
 
 from .models import Appointment, Patient
 from .recurrence import recurring_slot_starts
-
-
-def _local_midnight(day):
-    return datetime.combine(day, time.min, tzinfo=timezone.get_current_timezone()).astimezone(UTC)
+from .time_boundaries import local_midnight
 
 
 class PatientForm(forms.ModelForm):
@@ -172,7 +169,7 @@ class AppointmentListFilterForm(forms.Form):
         ):
             if date is not None:
                 try:
-                    cleaned[boundary] = _local_midnight(date + timedelta(days=days))
+                    cleaned[boundary] = local_midnight(date + timedelta(days=days))
                 except OverflowError:
                     self.add_error(field, 'Date is outside the supported range.')
         return cleaned
@@ -247,8 +244,8 @@ class DailyScheduleForm(forms.Form):
         cleaned = super().clean()
         if 'date' in cleaned:
             try:
-                cleaned['start_at'] = _local_midnight(cleaned['date'])
-                cleaned['before_at'] = _local_midnight(cleaned['date'] + timedelta(days=1))
+                cleaned['start_at'] = local_midnight(cleaned['date'])
+                cleaned['before_at'] = local_midnight(cleaned['date'] + timedelta(days=1))
             except OverflowError:
                 self.add_error('date', 'Date is outside the supported range.')
         return cleaned

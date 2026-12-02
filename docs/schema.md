@@ -109,3 +109,5 @@ Bulk availability also writes to the same `scheduling_appointment` table. The da
 | `dismissed_at` | `DateTimeField`, defaults to the current time |
 
 One appointment and one user can each have many dismissal rows. A unique constraint permits one row per appointment and user. A second dismissal during the final hour updates the stored time. The database uses the existing appointment `(status, starts_at)` index and the unique dismissal pair for lookups. Alert counts are computed from current rows.
+
+Dashboard counts and weekly rates are computed from scoped appointment rows. They add no tables or stored totals. If the data grows substantially, profile the conditional aggregate and weekly timestamp grouping before adding reporting indexes or materialized totals.

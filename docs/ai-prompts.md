@@ -864,3 +864,82 @@ The alert list and badge share one front-desk query. The dismissal table stores 
 ### What you corrected in Task 11
 
 The first full run reported four failures and two errors. The tests patched Django's shared `timezone.now` to a date beyond the login session expiry, so authenticated requests redirected to login. Codex scoped the clock patch to the scheduling service. The same timestamps can now exercise alert boundaries without changing the session clock.
+
+## Build dashboards and the schedule calendar
+
+### Prompt
+
+> Continue the Clinic Appointment Scheduling System.
+>
+> Implement Tasks 12 and 13 as separate implementation slices.
+>
+> ### Task 12 — Dashboard analytics
+>
+> Replace the existing placeholder dashboards with functional dashboards.
+>
+> Implement all mandatory metrics:
+>
+> - Appointments scheduled today.
+> - Patients currently checked in.
+> - No-shows this week.
+> - Upcoming confirmed appointments.
+> - Appointment breakdown by scheduling provider.
+> - Appointment breakdown by status.
+> - Weekly no-show rate for the last eight calendar weeks.
+>
+> Use the approved outcome-based no-show formula:
+> NO_SHOW / (NO_SHOW + CHECKED_IN + COMPLETED) * 100.
+>
+> Represent weeks without eligible outcomes as no data. Document reporting periods, timezone boundaries, archive behavior and counting semantics. Preserve historical outcomes where appropriate.
+>
+> Front desk receives clinic-wide metrics. Providers receive only authorized appointment information. Prevent duplicate counts caused by supporting-provider relationships.
+>
+> Use Django ORM aggregation, Count, conditional filters and database-backed queries. Avoid loading entire tables into Python unnecessarily.
+>
+> Use Bootstrap KPI cards and Chart.js for visualizations. Safely serialize chart data. Provide useful empty states.
+>
+> Test metric accuracy, timezone boundaries, eight-week grouping, empty datasets, role scoping, archived records and duplicate-count prevention.
+>
+> ### Task 13 — Calendar and table interface
+>
+> Integrate FullCalendar.js into the existing scheduling interface.
+>
+> - Support weekly, daily and monthly views.
+> - Display available slots and booked appointments.
+> - Use status-based event colours.
+> - Provide provider filtering and calendar/table navigation.
+> - Clicking an event opens its existing authorized detail page.
+> - Implement a permission-scoped, date-range-limited calendar event endpoint.
+> - Return only necessary event information.
+> - Respect existing archive rules and application timezone.
+> - Preserve existing table filtering, sorting and pagination.
+>
+> Do not implement drag-and-drop rescheduling or introduce new scheduling mutation mechanisms.
+>
+> Test event visibility, provider filtering, date ranges, unauthorized access, archived record exclusion and event serialization.
+>
+> ### Execution rules
+>
+> - Reuse existing models, services, permissions and templates.
+> - Do not change approved business rules.
+> - Avoid unnecessary Python dependencies.
+> - Keep frontend styling consistent, responsive and professional.
+> - Verify actual browser rendering if available; otherwise report it as unverified.
+> - Run full tests and migration checks after each task.
+> - Maintain separate meaningful Git commits.
+> - Update all relevant documentation and PROGRESS.md.
+> - Record actual prompts, corrections, implementation time and limitations.
+> - Push reviewed commits after successful verification.
+> - Keep execution explanations concise.
+>
+> Do not implement optional features. Stop after Tasks 12 and 13. The next phase is production deployment and end-to-end verification.
+
+The formula's Markdown line-continuation escape is omitted above.
+
+### What you got for Task 12
+
+The protected dashboards now display scoped KPI counts and three Chart.js charts. The implementation computes weekly outcomes and breakdowns with database aggregates and reuses the application's local-date boundary logic. Chrome initialized all three charts using synthetic data at desktop and narrow window widths.
+
+### What you corrected in Task 12
+
+The first full test run passed all 110 tests. No test-driven corrections were needed.

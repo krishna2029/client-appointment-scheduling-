@@ -3,6 +3,8 @@ from django.shortcuts import redirect, render
 from accounts.models import User
 from accounts.permissions import role_required
 
+from .analytics import dashboard_report
+
 
 @role_required(User.Role.FRONT_DESK, User.Role.PROVIDER)
 def home(request):
@@ -13,9 +15,13 @@ def home(request):
 
 @role_required(User.Role.FRONT_DESK)
 def front_desk(request):
-    return render(request, 'dashboard/front_desk.html')
+    return render(request, 'dashboard/analytics.html', {
+        'heading': 'Front desk dashboard', **dashboard_report(request.user),
+    })
 
 
 @role_required(User.Role.PROVIDER)
 def provider(request):
-    return render(request, 'dashboard/provider.html')
+    return render(request, 'dashboard/analytics.html', {
+        'heading': 'Provider dashboard', **dashboard_report(request.user),
+    })
