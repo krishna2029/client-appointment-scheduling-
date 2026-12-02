@@ -490,3 +490,148 @@ Codex verified the Task 6 baseline and implemented care-team assignments, separa
 ### What you corrected
 
 The first full test run passed all 69 tests. No test-driven corrections were needed in this slice.
+
+## Add server-side appointment search and pagination
+
+### Prompt
+
+> Proceed with Task 8 — Server-Side Appointment Search, Filtering, Sorting and Pagination.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, README.md and relevant starter documentation.
+>
+> Task 7 was completed with 69 passing tests and committed and pushed as f4bcb42. Verify the current repository state before making changes.
+>
+> Inspect the existing appointment list views, scheduling models, permission helpers, provider visibility querysets and Bootstrap templates.
+>
+> ## Implementation requirements
+>
+> ### 1. Appointment search
+>
+> Extend the existing appointment list to support case-insensitive text search over patient name using Django ORM.
+>
+> ### 2. Filters
+>
+> Implement server-side filters for:
+>
+> - Scheduling provider
+> - Appointment status
+> - Start date
+> - End date
+>
+> Validate all query parameters. Handle invalid dates, provider IDs, statuses and reversed date ranges gracefully.
+>
+> Date-range filtering must respect the application timezone and include the entire selected end date.
+>
+> ### 3. Sorting
+>
+> Support sorting by:
+>
+> - Scheduled date and time
+> - Appointment status
+> - Scheduling provider
+>
+> Support ascending and descending ordering using an explicit whitelist of accepted sort parameters.
+>
+> Use a stable secondary ordering, such as primary key, to ensure consistent pagination.
+>
+> Do not pass arbitrary user-supplied field names directly to order_by().
+>
+> ### 4. Pagination
+>
+> Use Django's built-in Paginator.
+>
+> - Default page size: 20 appointments.
+> - Display the total number of matching appointments.
+> - Add previous and next navigation.
+> - Handle invalid and out-of-range page numbers.
+> - Preserve search, filter and sort parameters when navigating between pages.
+> - Reset to the first page when applying new filters.
+>
+> ### 5. Permission enforcement
+>
+> Apply the existing authorization scope before search, filtering, counting and pagination.
+>
+> - Front desk can search all authorized clinic appointments.
+> - Providers can search appointments where they are the scheduling provider or an assigned supporting provider.
+> - Providers must never receive unrelated appointment records.
+> - Prevent duplicate rows when a provider has multiple relevant relationships.
+> - Preserve the distinction between appointment visibility and status mutation permissions.
+> - Keep archived records accessible through the existing authorized history mechanism without silently including them in the active schedule.
+>
+> ### 6. Query efficiency
+>
+> Use select_related() for appropriate foreign-key relationships and prefetch_related() only where necessary.
+>
+> Avoid unnecessary database queries and N+1 query patterns.
+>
+> Use database-backed filtering, sorting, counting and pagination. Do not load all appointments into Python or the browser.
+>
+> Reuse existing database indexes and add new indexes only if justified.
+>
+> ### 7. Interface
+>
+> Extend the existing Bootstrap appointment list with:
+>
+> - Patient-name search input
+> - Provider dropdown
+> - Status dropdown
+> - Start and end date inputs
+> - Sort controls
+> - Clear filters action
+> - Total match count
+> - Pagination controls
+> - Useful empty-state message
+> - Existing appointment detail links
+>
+> Use GET parameters for search and filtering so filtered pages can be bookmarked.
+>
+> Keep styling consistent with the existing application.
+>
+> ### 8. Automated tests
+>
+> Cover:
+>
+> - Case-insensitive patient-name search.
+> - Provider filtering.
+> - Status filtering.
+> - Inclusive date-range filtering.
+> - Combined search and filters.
+> - All required sorting options and stable ordering.
+> - Pagination and accurate total match count.
+> - Preservation of filters across pages.
+> - Invalid query parameters.
+> - Empty result sets.
+> - Front-desk clinic-wide visibility.
+> - Scheduling-provider and supporting-provider visibility.
+> - Unrelated provider exclusion from results and total counts.
+> - Archived appointment visibility rules.
+> - Existing permission and lifecycle behavior remaining intact.
+>
+> ## Constraints
+>
+> - Reuse existing models and authorization helpers.
+> - Do not create new models unless strictly necessary.
+> - Do not introduce a search engine, REST API or additional dependency.
+> - Do not implement bulk availability, alerts, dashboard analytics or calendar integration yet.
+> - Do not change approved business rules.
+> - Do not commit or push automatically.
+>
+> ## After implementation
+>
+> Run the complete test suite, Django system checks and migration consistency checks.
+>
+> Update PROGRESS.md and relevant starter documentation. Record actual prompts, corrections, decisions and implementation time.
+>
+> Explain how Django QuerySets, Q expressions, filtering, sorting, pagination and query optimization work in beginner-friendly language.
+>
+> Report test results and remaining limitations.
+>
+> Stop after completing Task 8.
+
+### What you got
+
+Codex verified the committed Task 7 baseline and extended the appointment list with validated GET filters, timezone-aware date bounds, safe sorting and database-backed pagination. The scope of the list and provider dropdown comes from the existing role query.
+
+### What you corrected
+
+During template review, Codex found that opening the Archived tab with no filters could show the filtered empty-state message. The template now distinguishes active filters from the archive tab and sort parameters. The first full test run passed all 80 tests.

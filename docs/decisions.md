@@ -70,3 +70,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to make archived notes read-only and require current appointment access for editing an authored note. Note-edit events retain metadata such as the author and update time.
 - **Considered** keeping note-edit access after removal from the care team and copying each prior note body into the timeline.
 - **Why** Access follows the current care team, while the note and its authorship remain visible to authorized readers. The event records that text was edited and when, while the current text stays in one place.
+
+## Decision 12
+
+- **Chose** a validated GET form, database filtering, and 20-row pages. Provider options come from the results the user could see on the selected archive tab before applying search filters.
+- **Considered** filtering in the browser or silently ignoring invalid filters.
+- **Why** An authorized database count and a limited page keep patients outside the user's scope out of both the total and the response. Field errors explain invalid links, and bookmarks preserve valid filters.
+
+## Decision 13
+
+- **Chose** to compare timestamps against timezone-aware midnight boundaries and to sort with a fixed list of columns and expressions.
+- **Considered** converting every database timestamp to a date during filtering and passing the requested order directly to the database.
+- **Why** The midnight bounds include the entire last local day and keep the timestamp column available for existing indexes. The fixed ordering and primary-key tie-breaker give predictable page boundaries.

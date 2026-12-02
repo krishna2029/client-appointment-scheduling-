@@ -56,3 +56,11 @@ For list and detail requests, a provider can see a booking if they schedule it o
 Either currently assigned provider can write a note on a non-archived booking. Front desk can read visit notes. A provider can edit only their own notes while they still have access and the booking remains unarchived. Archiving leaves notes visible to authorized readers and freezes note writes until restoration. Removing a supporter preserves all prior notes and events. The former supporter loses access unless they have a separate scheduling assignment or are added back.
 
 Note writes recheck access after locking the appointment and save an audit event in the same transaction. The note text stays in the note table. Events carry the note identifier, author and timestamps. The appointment detail prefetches supporting assignments and notes with their users. Notes appear in creation order.
+
+## Appointment search and pagination
+
+The appointment list starts with the authorized booked-appointment QuerySet. For a provider, a `Q` expression combines their own scheduling assignment with an `Exists` check for a supporting assignment. The existence check avoids duplicating appointment rows. The same scope and archive tab limit both the scheduling-provider dropdown and the results. The list is a read path and uses the existing scheduling permissions for mutations.
+
+Search and filters are GET parameters. A Django form validates provider IDs, statuses, dates and sort options. Invalid filters display errors and suppress the results until corrected. The database applies case-insensitive patient-name matching and timestamp comparisons. Start and end dates are local dates in the configured application timezone. The range runs from the first day's midnight up to the midnight after the last day, so the full last day is included even if its length changes with daylight saving time.
+
+The view chooses ordering from a whitelist and uses the primary key to break ties. Django's paginator counts the filtered rows and fetches up to 20 at a time. `select_related()` joins the patient and scheduling provider in the same page query. Pagination links keep the current filters. Applying the form starts a new request without a page number.

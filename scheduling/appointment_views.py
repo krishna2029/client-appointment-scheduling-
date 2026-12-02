@@ -1,13 +1,16 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Prefetch
+from django.core.paginator import Paginator
+from django.db.models import Prefetch, Value
+from django.db.models.functions import Coalesce, Concat, Lower, NullIf, Trim
+from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.models import User
 from accounts.permissions import role_required
 
-from .forms import AppointmentStatusForm, BookingForm, ReassignmentForm, SupportingProviderForm
+from .forms import AppointmentListFilterForm, AppointmentStatusForm, BookingForm, ReassignmentForm, SupportingProviderForm
 from .models import Appointment, SupportingProvider, VisitNote
 from .services import (
     appointments_for, available_status_actions, book_appointment, booked_appointments_for, can_reassign,
@@ -23,6 +26,18 @@ ACTION_LABELS = {
     Status.COMPLETED: 'Complete',
     Status.NO_SHOW: 'Mark no-show',
 }
+PROVIDER_DISPLAY_NAME = Lower(Coalesce(
+    NullIf(Trim(Concat('provider__first_name', Value(' '), 'provider__last_name')), Value('')),
+    'provider__email',
+))
+APPOINTMENT_SORTS = {
+    'date': 'starts_at',
+    '-date': '-starts_at',
+    'status': 'status',
+    '-status': '-status',
+    'provider': PROVIDER_DISPLAY_NAME.asc(),
+    '-provider': PROVIDER_DISPLAY_NAME.desc(),
+}
 
 
 @role_required(User.Role.FRONT_DESK, User.Role.PROVIDER)
@@ -30,8 +45,36 @@ ACTION_LABELS = {
 def appointment_list(request):
     archived = request.GET.get('archived') == '1'
     appointments = visible_booked_appointments_for(request.user).filter(is_archived=archived)
-    appointments = appointments.select_related('patient', 'provider').order_by('starts_at', 'pk')
-    return render(request, 'scheduling/appointment_list.html', {'appointments': appointments, 'archived': archived})
+    providers = User.objects.filter(pk__in=appointments.values('provider_id')).order_by('first_name', 'last_name', 'email')
+    filter_form = AppointmentListFilterForm(request.GET, providers=providers)
+    query_params = QueryDict(mutable=True)
+    has_filters = False
+    if filter_form.is_valid():
+        filters = filter_form.cleaned_data
+        has_filters = any(filters[field] for field in ('q', 'provider', 'status', 'start_date', 'end_date'))
+        if filters['q']:
+            appointments = appointments.filter(patient__name__icontains=filters['q'])
+        if filters['provider']:
+            appointments = appointments.filter(provider=filters['provider'])
+        if filters['status']:
+            appointments = appointments.filter(status=filters['status'])
+        if filters.get('start_at') is not None:
+            appointments = appointments.filter(starts_at__gte=filters['start_at'])
+        if filters.get('before_at') is not None:
+            appointments = appointments.filter(starts_at__lt=filters['before_at'])
+        for field in filter_form.fields:
+            if request.GET.get(field):
+                query_params[field] = request.GET[field]
+        ordering = APPOINTMENT_SORTS[filters['sort'] or 'date']
+        appointments = appointments.order_by(ordering, 'pk').select_related('patient', 'provider')
+    else:
+        appointments = appointments.none()
+
+    page_obj = Paginator(appointments, 20).get_page(request.GET.get('page'))
+    return render(request, 'scheduling/appointment_list.html', {
+        'appointments': page_obj.object_list, 'archived': archived, 'filter_form': filter_form,
+        'page_obj': page_obj, 'query_params': query_params, 'has_filters': has_filters,
+    })
 
 
 @role_required(User.Role.FRONT_DESK, User.Role.PROVIDER)

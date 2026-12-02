@@ -32,3 +32,7 @@ Reviewed the committed availability slice and reused its provider locks and over
 ## 1 December 2026 — Supporting providers and visit notes
 
 Verified the committed booking baseline, then added the care-team relationship, notes and audit payloads. Kept appointment read access separate from scheduling permissions, and verified the assignment and note workflows and rollback before moving on. The session took about six minutes. No slice-specific estimate was recorded. The server-side appointment list is next.
+
+## 2 December 2026 — Server-side appointment list
+
+Verified the Task 7 commit, then extended its scoped appointment list with validated GET filters, sort options and pagination. Ran the full suite and checked the database queries for a rendered page. The session took about five minutes. No slice-specific estimate was recorded. Bulk availability and daily CSV export are next.

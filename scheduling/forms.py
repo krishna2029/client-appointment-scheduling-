@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, time, timedelta
+
 from django import forms
 from django.utils import timezone
 
@@ -103,3 +105,69 @@ class VisitNoteForm(forms.Form):
         label='Visit note',
         widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
     )
+
+
+class SchedulingProviderChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, provider):
+        return provider.get_full_name() or provider.email
+
+
+class AppointmentListFilterForm(forms.Form):
+    SORT_CHOICES = (
+        ('date', 'Date and time (earliest first)'),
+        ('-date', 'Date and time (latest first)'),
+        ('status', 'Status (A–Z)'),
+        ('-status', 'Status (Z–A)'),
+        ('provider', 'Provider (A–Z)'),
+        ('-provider', 'Provider (Z–A)'),
+    )
+
+    q = forms.CharField(
+        label='Patient name', required=False, max_length=150,
+        widget=forms.TextInput(attrs={'type': 'search', 'class': 'form-control'}),
+    )
+    provider = SchedulingProviderChoiceField(
+        queryset=User.objects.none(), label='Scheduling provider', empty_label='All providers', required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    status = forms.ChoiceField(
+        choices=[('', 'All statuses')] + [choice for choice in Appointment.Status.choices if choice[0] != Appointment.Status.AVAILABLE],
+        required=False, widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    start_date = forms.DateField(
+        required=False, input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+    )
+    end_date = forms.DateField(
+        required=False, input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': 'form-control'}),
+    )
+    sort = forms.ChoiceField(
+        label='Sort by', choices=SORT_CHOICES, required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    archived = forms.ChoiceField(choices=[('0', 'Active'), ('1', 'Archived')], required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, providers, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['provider'].queryset = providers
+
+    def clean(self):
+        cleaned = super().clean()
+        start_date = cleaned.get('start_date')
+        end_date = cleaned.get('end_date')
+        if start_date and end_date and start_date > end_date:
+            self.add_error('end_date', 'End date must be on or after the start date.')
+            return cleaned
+
+        clinic_timezone = timezone.get_current_timezone()
+        for field, date, days, boundary in (
+            ('start_date', start_date, 0, 'start_at'), ('end_date', end_date, 1, 'before_at'),
+        ):
+            if date is not None:
+                try:
+                    midnight = datetime.combine(date + timedelta(days=days), time.min, tzinfo=clinic_timezone)
+                    cleaned[boundary] = midnight.astimezone(UTC)
+                except OverflowError:
+                    self.add_error(field, 'Date is outside the supported range.')
+        return cleaned
