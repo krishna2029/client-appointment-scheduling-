@@ -139,7 +139,7 @@ class SeedDemoTests(TestCase):
             call_command('seed_demo', stdout=output)
 
         self.assertEqual(User.objects.filter(role=User.Role.FRONT_DESK).count(), 1)
-        self.assertEqual(User.objects.filter(role=User.Role.PROVIDER).count(), 2)
+        self.assertEqual(User.objects.filter(role=User.Role.PROVIDER).count(), 3)
         self.assertEqual(Patient.objects.count(), 3)
         self.assertNotIn(self.password, output.getvalue())
 

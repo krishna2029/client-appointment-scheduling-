@@ -113,3 +113,25 @@ One appointment and one user can each have many dismissal rows. A unique constra
 Dashboard counts and weekly rates are computed from scoped appointment rows. They add no tables or stored totals. If the data grows substantially, profile the conditional aggregate and weekly timestamp grouping before adding reporting indexes or materialized totals.
 
 The calendar uses the appointment start field and computes the end from duration in the overlap query. It adds no tables or indexes. As the schedule grows, profile the query for a busy clinic-wide month because computed end times can still require scanning earlier candidates.
+
+## Framework tables in local SQLite
+
+These tables come from Django and were checked against the migrated SQLite schema. Types below are SQLite declarations. Columns are non-null unless marked nullable.
+
+| Table | Columns and types |
+|---|---|
+| `accounts_user_groups` | `id` integer, `user_id` bigint, `group_id` integer |
+| `accounts_user_user_permissions` | `id` integer, `user_id` bigint, `permission_id` integer |
+| `auth_group` | `id` integer, `name` varchar(150) |
+| `auth_group_permissions` | `id` integer, `group_id` integer, `permission_id` integer |
+| `auth_permission` | `id` integer, `content_type_id` integer, `codename` varchar(100), `name` varchar(255) |
+| `django_content_type` | `id` integer, `app_label` varchar(100), `model` varchar(100) |
+| `django_admin_log` | `id` integer, `object_id` text nullable, `object_repr` varchar(200), `action_flag` smallint unsigned, `change_message` text, `content_type_id` integer nullable, `user_id` bigint, `action_time` datetime |
+| `django_migrations` | `id` integer, `app` varchar(255), `name` varchar(255), `applied` datetime |
+| `django_session` | `session_key` varchar(40), `session_data` text, `expire_date` datetime |
+
+The three join tables represent many-to-many relationships and enforce uniqueness on each related pair. Content types have many permissions and admin log entries. Users also have many admin log entries. Django owns these tables and their constraints. The separate `scheduling_appointmentevent` table records clinic history.
+
+## Deployment preparation
+
+The same migrations define the PostgreSQL schema. Production settings select Psycopg via `DATABASE_URL`. SQLite keeps its immediate-write option. Provider time overlap remains a transactional application invariant shared by availability, booking and reassignment. The demo command uses the existing tables and services and adds no schema or stored reporting values.

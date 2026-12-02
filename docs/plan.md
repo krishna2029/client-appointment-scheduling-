@@ -56,3 +56,60 @@ Built the database aggregates and documented which metrics include archives, the
 ## 2 December 2026 — Calendar and table interface
 
 Added the bounded schedule feed and calendar navigation while preserving the table queries. The first browser check and test suite caught a SQLite duration-expression error. Fixed the field type and reran Chrome and the full suite. The slice took about six minutes through verification. Deployment and end-to-end verification are next.
+
+## Release handover
+
+The last feature commit is `a8cb0a7` on `main`. The 12 recorded implementation and verification sessions from the foundation through the calendar add up to about 68 minutes. This is a subtotal. It omits planning, Antigravity setup, developer review, Git operations and remaining release work. A full project time has yet to be recorded.
+
+1. **Verify the current baseline.** Read the assignment and local handover first, then run the commands below. Keep SQLite for local development and use a separate PostgreSQL test database for backend verification. Preserve existing migrations and do not reset the local database.
+2. **Prepare deployment and demo data.** The idempotent `seed_demo` uses the scheduling services to create availability, every booking state, a supporting provider, notes and events, two alert examples and eight weeks of reporting data. Follow the [deployment guide](deployment.md) to set up the free services and keep secrets in the environment.
+3. **Verify the production backend before exposing the service.** Use a disposable PostgreSQL cluster for migrations, the full suite and independent-connection races. Reserve the Supabase deployment database for migrations, seeding and interactive verification.
+4. **Run end-to-end checks with synthetic data.** Use one front-desk account and three provider accounts on the deployed URL. Record the tested commit, backend, URL, role, expected result, actual result and reproducible failures. Use the ten-goal checklist below. Verify remote static files, CSRF POSTs, sign-in, download headers and development settings being disabled on the deployed site.
+5. **Finish submission.** Record the confirmed free host, verified URL, disposable reviewer demo logins and any measured cold-start behavior in `SUBMISSION.md`. Keep service credentials private. Confirm the overall effort and reviewer reflections with the developer. If hosting cannot be completed, record the actual attempt and blocker. Keep commit history incremental and fix demonstrated release blockers within the assignment scope.
+
+### Local baseline commands
+
+Run from the repository on Windows PowerShell. The existing virtual environment is sufficient.
+
+```powershell
+git status --short --branch
+git log -3 --oneline
+.\.venv\Scripts\python.exe -B manage.py check
+.\.venv\Scripts\python.exe -B manage.py showmigrations
+.\.venv\Scripts\python.exe -B manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe -B manage.py migrate --check
+.\.venv\Scripts\python.exe -B manage.py test --verbosity 1
+```
+
+Use `manage.py check --deploy` with the production settings before release. At the handover it ran with the local settings and reported `security.W004`, `W008`, `W009`, `W012`, `W016` and `W018`. These cover HSTS, HTTPS redirect, secret key, secure cookies and debug mode. Resolve them for the selected host and record any deliberate proxy-specific configuration.
+
+For an interactive local check, set `CLINIC_DEMO_PASSWORD` in the current shell to a disposable demo password, run `.\.venv\Scripts\python.exe -B manage.py seed_demo`, then run `.\.venv\Scripts\python.exe -B manage.py runserver`. Open `http://127.0.0.1:8000/accounts/login/` and use a demo email from `SUBMISSION.md`. The seed preserves existing passwords and appointment edits.
+
+### 2 December 2026 — Production preparation
+
+About nine minutes elapsed from the first settings edit through implementation, verification and release documentation. The app is prepared for manual hosting. The public services, reviewer credential handoff and public browser checks are pending.
+
+| Where | Command, using `.\.venv\Scripts\python.exe -B` | Result |
+|---|---|---|
+| Local SQLite | `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py migrate --check` | No issues, no changes, no pending migrations |
+| Local SQLite | `manage.py test --verbosity 1` | 119 passed, two row-lock tests skipped, 81.102 seconds |
+| Disposable PostgreSQL 18.2 | `manage.py migrate --noinput`, `manage.py migrate --check`, `manage.py makemigrations --check --dry-run` | All migrations applied from empty, no pending or generated migrations |
+| Disposable PostgreSQL 18.2 | `manage.py test --verbosity 1 --noinput` | 121 passed in 86.602 seconds, including both independent-connection races and the SQLite subprocess race |
+| Production settings | `manage.py check --deploy --fail-level WARNING`, `manage.py collectstatic --noinput` | No unsilenced issues, two deliberate HSTS suggestions silenced, 129 files collected and 387 post-processed |
+
+A smoke check in production settings against the disposable PostgreSQL database ran the seed twice, followed the HTTPS login flow with CSRF enforcement, checked secure session and CSRF cookies and HSTS, loaded a WhiteNoise asset and reached the front-desk dashboard. Both shell scripts passed `bash -n`, and `python -m pip check` found no broken requirements. PostgreSQL verified appointment overlaps, status and audit transactions, calendar interval arithmetic, dashboard week aggregation, alert timing and the existing database constraint tests. Supabase pooler authentication, hosted TLS and network behavior, Gunicorn startup inside Render and the public application remain unverified.
+
+### End-to-end acceptance checklist
+
+| # | Verify on the deployed URL |
+|---|---|
+| 1 | Sign in and out as front desk and all three providers. Verify that provider attempts to book, confirm, cancel, reassign or modify another provider's availability are denied. |
+| 2 | Create and edit availability, book the same row, reject an overlap, then check archive and restore with history intact. |
+| 3 | Add notes as scheduler and supporter. Check chronological order, author-only editing and front-desk read access. |
+| 4 | Exercise Requested → Confirmed → Checked In → Completed. Check cancellation reason, blocked cancellation after check-in and no-show before and after scheduled start. |
+| 5 | Assign and remove a supporting provider. Verify scoped access in the list, detail and calendar and deny status mutations based on a supporting assignment. |
+| 6 | Combine patient search, filters and sorting. Check exact totals, pagination and unauthorized row exclusion. Verify calendar day/week/month and detail links. |
+| 7 | Generate a batch with both free and conflicting times. Verify the created and skipped rows and download a filtered daily CSV. |
+| 8 | Verify clinic and provider KPIs, the two breakdown charts, the eight-week series and No data weeks. |
+| 9 | Verify actors, timestamps, status changes, cancellation reason, assignments and note events. Check that edit and delete endpoints for events are unavailable. |
+| 10 | Verify badge/list agreement, per-user dismissal, final-hour reappearance and alert removal after confirmation or cancellation. Use deterministic tests for exact time boundaries. |

@@ -118,3 +118,21 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** a read-only calendar feed with the same role scopes as the tables and a 45-day request cap.
 - **Considered** preloading the entire schedule and enabling drag-and-drop changes.
 - **Why** The cap fits a six-week month grid. Fetching only overlapping events reduces exposed data and keeps the existing server-side scheduling and audit workflow in charge of changes. Events link to the existing detail pages.
+
+## Decision 20
+
+- **Chose in the early planning draft** to allow scheduling and supporting providers to perform visit status changes on their assigned appointments.
+- **Later reversed** after reviewing the care-team permissions. Status changes belong to front desk or the scheduling provider, depending on the transition. A supporting assignment grants appointment visibility and permission to write and edit one's own notes.
+- **Why** Helping with a visit does not transfer responsibility for its lifecycle. The implementation keeps the read and mutation query scopes separate. Direct supporting-provider POSTs are denied in the tests.
+
+## Decision 21
+
+- **Chose** Render Free for the single Django service, a Supabase IPv4 session pooler for PostgreSQL, and WhiteNoise for collected static files.
+- **Considered** separate frontend hosting and performing database writes during every Render deploy.
+- **Why** One web service keeps templates, auth and static files on the same origin. The workstation applies migrations explicitly before deployment and seeds only when requested. Gunicorn startup checks for unapplied migrations. Psycopg already parses the pooler URI, so there is no separate parser dependency.
+
+## Decision 22
+
+- **Chose** to build demo appointments with the existing slot, booking, status, care-team and note services. The third reserved provider account is created in the same transaction and marks the schedule as initialized.
+- **Considered** recreating a rolling demo schedule every time the service starts and copying historical event records directly.
+- **Why** Reruns preserve credentials and reviewer edits, and the audit events record operations that actually occurred. The dates in older demo appointments describe when visits were scheduled. Event times describe when the seed committed those actions. Time-sensitive alerts age out normally.

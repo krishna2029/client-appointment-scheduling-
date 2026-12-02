@@ -6,14 +6,6 @@ Include at least one prompt that produced something wrong, and what you did abou
 
 If you did not use AI at all, say so here, and describe your process instead.
 
-## <What you were trying to achieve>
-
-### Prompt
-
-### What you got
-
-### What you corrected
-
 ## Inspect and approve the Django foundation
 
 ### Prompt
@@ -951,3 +943,118 @@ Codex added the FullCalendar page and a bounded event feed using the existing sc
 ### What you corrected in Task 13
 
 The first browser check received HTTP 500 from the event feed, and the first suite reported six errors. Django's SQLite backend rejected the positive-integer field type when multiplying slot minutes by a duration. Casting minutes to an integer inside the expression fixed the calculation. A second headless Chrome run confirmed that day, week, month, provider filtering and detail links worked at both requested window widths in `Asia/Kolkata`.
+
+## Prepare the release handover
+
+### Prompt
+
+> my context window of this chat is almost full and i am going to complete the rest of the project in a new chat so ensure every docuentation and files are properly written for clean handover for fluent development and do not deviat from the gole
+
+### What you got
+
+Codex reviewed the committed baseline, verified the local environment and documentation, and prepared the release checklist, schema inventory and submission draft. The handover records which results are local and which need deployed verification.
+
+### What you corrected
+
+Removed stale progress text that described already delivered features as pending. Recorded the six warnings from the development settings as release work. The fresh local suite passed all 117 tests.
+
+## Prepare the production deployment
+
+### Prompt
+
+> Continue the Clinic Appointment Scheduling System and prepare it for production deployment.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, README.md and the relevant starter documentation.
+>
+> Tasks 1–13 are complete with 117 passing automated tests. Latest commit: a8cb0a7. Verify the current repository state.
+>
+> All mandatory application features are reportedly implemented. Do not add optional functionality.
+>
+> ### 1. Production configuration
+>
+> Prepare the project for Render free web hosting and Supabase PostgreSQL.
+>
+> - Preserve SQLite for local development.
+> - Support PostgreSQL through DATABASE_URL.
+> - Ensure SQLite-specific transaction options are not passed to PostgreSQL.
+> - Add only necessary deployment dependencies: Gunicorn, WhiteNoise, Psycopg and a database URL parser if needed.
+> - Configure SECRET_KEY, DEBUG, ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS through environment variables.
+> - Configure static file collection and WhiteNoise.
+> - Configure HTTPS-related security settings appropriately for Render's reverse proxy.
+> - Create .env.example containing placeholders only.
+> - Verify that secrets and local databases are excluded from Git.
+> - Add the necessary build and start configuration for Render's free web service.
+> - Ensure database migrations are applied safely without relying on paid-only deployment features.
+>
+> ### 2. PostgreSQL compatibility
+>
+> Review SQLite-specific implementations, especially:
+>
+> - Transaction handling and provider row locks.
+> - Appointment overlap detection.
+> - Concurrent booking protection.
+> - Calendar datetime and duration expressions.
+> - Dashboard aggregation.
+> - Database constraints and migrations.
+>
+> Test these against a disposable PostgreSQL database if one is available. Do not run destructive tests against the deployment database.
+>
+> Report which PostgreSQL behaviors remain unverified.
+>
+> ### 3. Demo data
+>
+> Extend the existing idempotent synthetic seed command to create a useful demonstration dataset containing:
+>
+> - One front-desk account.
+> - At least three provider accounts.
+> - Synthetic patient records.
+> - Available slots.
+> - Requested, confirmed, checked-in, completed, cancelled and no-show appointments.
+> - Supporting-provider assignments.
+> - Visit notes and corresponding audit events.
+> - Requested appointments within the alert windows.
+> - Historical appointments spanning eight weeks for dashboard visualization.
+>
+> Use existing services and business rules wherever possible. Avoid fabricating audit history inconsistent with actual database operations.
+>
+> Accept demo passwords through environment variables or another safe mechanism. Do not expose administrator credentials or production secrets. Never reset existing demo records automatically on every deployment.
+>
+> ### 4. Pre-deployment verification
+>
+> - Run all existing automated tests.
+> - Run Django deployment checks using production settings.
+> - Verify migrations and static file collection.
+> - Review the original README and map implementation evidence against all ten mandatory assignment goals.
+> - Identify any critical missing functionality or production blockers.
+>
+> ### 5. Deployment instructions
+>
+> Provide exact beginner-friendly instructions for:
+>
+> - Creating the Supabase database.
+> - Obtaining its PostgreSQL session-pooler connection string.
+> - Creating the Render web service from GitHub.
+> - Configuring build and start commands.
+> - Setting environment variables.
+> - Applying migrations.
+> - Seeding demo data using a method supported by the free hosting tier.
+> - Checking deployment logs.
+> - Verifying the public application URL.
+>
+> Do not invent a deployment URL, claim that hosting is configured or report successful live deployment without verification.
+>
+> ### Execution rules
+>
+> Keep implementation minimal. Update PROGRESS.md and relevant starter docs. Record actual prompts, decisions, corrections and time spent.
+>
+> Commit and push verified production preparation changes as a separate meaningful commit.
+>
+> Stop after production preparation and provide the exact manual hosting steps I need to execute.
+
+### What you got
+
+The app accepts a PostgreSQL URL while keeping its SQLite development settings. The release scripts check production settings, collect static files and check migrations before Gunicorn starts. The seed builds its sample timeline with the real scheduling services. The hosting guide uses the workstation for migrations and seeding. PostgreSQL verification uses a separate temporary cluster.
+
+### What you corrected
+
+The first production check surfaced Django's HSTS subdomain and preload suggestions. The app keeps one-year HSTS for its hostname and opts out of those two policies. The first suites caught the old two-provider expectation and a change to the role-conflict error text. The test now expects three providers and the command preserves the existing role-conflict message. The first proxy smoke script expected the first post-login redirect to go directly to the dashboard. The app redirects through the role dispatcher, so the corrected check follows that redirect to the front-desk dashboard.

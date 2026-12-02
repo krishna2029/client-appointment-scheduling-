@@ -13,16 +13,40 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
-SECRET_KEY = (
-    os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-development-only')
-    if DEBUG else os.environ['DJANGO_SECRET_KEY']
+ON_RENDER = os.environ.get('RENDER') == 'true'
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if ON_RENDER else '1') == '1'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or (
+    'django-insecure-local-development-only' if DEBUG else ''
 )
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+if not SECRET_KEY:
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when Django debug mode is off.')
+
+
+def env_list(name, default=''):
+    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
+
+
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]' if DEBUG else '')
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+if render_hostname := os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    ALLOWED_HOSTS.append(render_hostname)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{render_hostname}')
+
+if not DEBUG:
+    if ON_RENDER:
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    # Apply HSTS to this app's hostname without claiming its subdomains or requesting preload.
+    SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 
 
 # Application definition
@@ -46,6 +70,7 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -78,14 +103,39 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
+database_url = os.environ.get('DATABASE_URL')
+if database_url:
+    from psycopg import ProgrammingError
+    from psycopg.conninfo import conninfo_to_dict
+
+    if not database_url.startswith(('postgresql://', 'postgres://')):
+        raise ImproperlyConfigured('DATABASE_URL must be a PostgreSQL URL.')
+    try:
+        connection = conninfo_to_dict(database_url)
+    except ProgrammingError:
+        raise ImproperlyConfigured('DATABASE_URL is not a valid PostgreSQL URL.') from None
+    if not all(connection.get(key) for key in ('dbname', 'user', 'host')):
+        raise ImproperlyConfigured('DATABASE_URL must specify a database, user and host.')
+    database = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': connection.pop('dbname'),
+        'USER': connection.pop('user'),
+        'PASSWORD': connection.pop('password', ''),
+        'HOST': connection.pop('host'),
+        'PORT': connection.pop('port', ''),
+        'OPTIONS': connection,
+    }
+else:
+    if ON_RENDER:
+        raise ImproperlyConfigured('Set DATABASE_URL on Render to use persistent PostgreSQL storage.')
+    database = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
         # Reserve SQLite's single writer before an atomic read/check/write.
         'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
-}
+
+DATABASES = {'default': database}
 
 
 # Password validation
@@ -122,7 +172,13 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+if not DEBUG:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
