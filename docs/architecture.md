@@ -27,7 +27,7 @@ The `scheduling` app owns patient records. Front-desk staff open the patient lis
 
 When front-desk staff add or edit a patient, the view checks the account role, and Django's CSRF middleware checks the POST token. `PatientForm` validates the required name and phone, length limits and optional email. Invalid submissions show field errors. Successful submissions redirect to the saved patient's detail page. An anonymous request redirects to sign-in, and a provider request receives HTTP 403 before any record lookup. The technical admin can manage records through Django admin. Patient deletion is disabled there, and provider accounts are denied access to the patient admin even if they have admin permissions.
 
-`manage.py seed_demo` creates synthetic records with fixed `example.com` addresses. Set a demo-only `CLINIC_DEMO_PASSWORD` environment variable before running the command. Accounts and patients are created in one transaction. Reruns match the demo records by email and preserve existing passwords and patient fields. Keep the synthetic email addresses in place if you want later runs to recognize edited demo records.
+`manage.py seed_demo` creates synthetic records with fixed `example.com` addresses. Set a demo-only `CLINIC_DEMO_PASSWORD` environment variable before running the command. The first successful run creates the schedule, including care-team assignments and visit notes, through the same services used by the browser. All of this runs in one transaction. Reruns match accounts and patients by email and preserve existing passwords, patient fields and schedule edits.
 
 ## Provider availability
 
@@ -99,8 +99,8 @@ Calendar requests carry a start and exclusive end, with at most 45 days per requ
 
 ## Runtime and release state
 
-Locally, the browser loads Django-rendered pages, Django serves the same-origin calendar feed, and SQLite stores users, bookings, notes, events and dismissals. Chart.js and FullCalendar are pinned browser dependencies loaded through a CDN. The application has a WSGI entry point in `config/wsgi.py`. The intended deployment serves the frontend through the same Django application.
+Locally, the browser loads Django-rendered pages, Django serves the same-origin calendar feed, and SQLite stores users, bookings, notes, events and dismissals. Chart.js and FullCalendar are pinned browser dependencies loaded through a CDN. Both runtimes serve the frontend through Django. Production uses the WSGI entry point in `config/wsgi.py`.
 
-The prepared deployment sends HTTPS browser requests through Render's reverse proxy to Gunicorn and Django. Django uses PostgreSQL through the Supabase session pooler. WhiteNoise serves the hashed assets generated at build time. The workstation applies migrations and runs the synthetic seed deliberately. The start script checks the database migration state before listening. See the [hosting walkthrough](deployment.md) and [release checklist](plan.md). The public deployment is pending.
+The deployment sends HTTPS browser requests through Render's reverse proxy to Gunicorn and Django. Django uses PostgreSQL through the Supabase session pooler. WhiteNoise serves the hashed assets generated at build time. The workstation applies migrations and runs the synthetic seed deliberately. The start script checks the database migration state before listening. See the [hosting walkthrough](deployment.md), [release checklist](plan.md) and [current verification status](../SUBMISSION.md).
 
 This release stays within the ten assignment goals. Patient self-service, automated reminders, recurring treatment appointments, waitlists, billing and equipment scheduling remain stretch ideas. Bulk recurrence creates availability only.

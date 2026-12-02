@@ -32,8 +32,8 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 ## Decision 5
 
 - **Chose** to seed synthetic accounts with a password supplied through the environment and match seeded records by their fixed demo email addresses.
-- **Rejected** embedding a demo password in the repository or overwriting existing rows on each run.
-- **Why** This keeps the password out of source control and preserves existing credentials and patient edits on reruns. Changing a synthetic email changes how the next run recognizes that row.
+- **Rejected** embedding a default password in the seed command or overwriting existing rows on each run.
+- **Why** The deployment operator chooses the password when seeding. Reruns preserve existing credentials and patient edits. The submission separately gives reviewers the disposable password for the hosted synthetic accounts. The database credentials and Django signing key stay in the environment.
 
 ## Decision 6
 

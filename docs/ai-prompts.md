@@ -1058,3 +1058,49 @@ The app accepts a PostgreSQL URL while keeping its SQLite development settings. 
 ### What you corrected
 
 The first production check surfaced Django's HSTS subdomain and preload suggestions. The app keeps one-year HSTS for its hostname and opts out of those two policies. The first suites caught the old two-provider expectation and a change to the role-conflict error text. The test now expects three providers and the command preserves the existing role-conflict message. The first proxy smoke script expected the first post-login redirect to go directly to the dashboard. The app redirects through the role dispatcher, so the corrected check follows that redirect to the front-desk dashboard.
+
+## Verify production and prepare the submission
+
+### Prompt
+
+> Complete final production acceptance testing and assignment submission preparation.
+>
+> The application has reportedly been successfully deployed to Render, and the Supabase database has been seeded.
+>
+> Read README.md, SUBMISSION.md, AGENTS.md, PROGRESS.md, docs/deployment.md and all five mandatory starter documents.
+>
+> Use the actual deployed URL and synthetic demo credentials supplied by me.
+>
+> 1. Verify public HTTPS availability and successful login for both clinic roles.
+> 2. Perform end-to-end acceptance checks against all ten mandatory README goals.
+> 3. Verify production charts, calendar, static assets, permissions, booking, appointment history, alerts and CSV export.
+> 4. Use synthetic records only. Do not run destructive automated tests against the production database.
+> 5. Fix only genuine submission-blocking defects.
+> 6. Verify that all five mandatory starter documents are complete, consistent and accurate.
+> 7. Complete SUBMISSION.md with:
+>    - Public GitHub repository URL.
+>    - Verified live application URL.
+>    - Working reviewer demo credentials.
+>    - Technology stack.
+>    - Goal-wise self-assessment.
+>    - Actual project time, confirmed by me.
+>    - Known limitations.
+>    - Required closing questions from the original assignment.
+>    - Render cold-start behavior.
+> 8. Review the repository for accidentally committed secrets or unnecessary private information.
+> 9. Update PROGRESS.md and relevant documentation with verified results.
+> 10. Commit and push the final reviewed changes.
+>
+> Do not fabricate acceptance results, credentials, time spent or deployment evidence. Clearly distinguish automated test results from live verification.
+>
+> Do not add optional features or redesign the application.
+>
+> Provide a final concise report identifying whether the project is ready for submission and any remaining blockers.
+
+### What you got
+
+The developer supplied the public URL, disposable reviewer logins and the confirmed project time. Codex ran a fresh local SQLite suite and used Chrome on the deployed app with dedicated synthetic records. The submission lists the live result for each required goal separately from automated coverage.
+
+### What you corrected
+
+The first live pagination assertion followed a query-only link relative to the browser harness's login page. The corrected check resolved the link against the appointment-list response URL, followed page two and verified that sorting persisted. The scheduling application needed no change for this.

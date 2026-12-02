@@ -59,7 +59,9 @@ Added the bounded schedule feed and calendar navigation while preserving the tab
 
 ## Release handover
 
-The last feature commit is `a8cb0a7` on `main`. The 12 recorded implementation and verification sessions from the foundation through the calendar add up to about 68 minutes. This is a subtotal. It omits planning, Antigravity setup, developer review, Git operations and remaining release work. A full project time has yet to be recorded.
+The brief suggested about 12 hours across a week. The developer confirmed 12 hours in total. Authentication and shared data came first, followed by scheduling writes and audit records, then reporting and release checks. The dated sessions record shorter implementation and verification intervals within that total. Stretch features such as reminders and patient self-service were excluded so the release could focus on the ten mandatory workflows.
+
+The last feature commit is `a8cb0a7` on `main`. The 12 recorded implementation and verification sessions from the foundation through the calendar add up to about 68 minutes. This subtotal excludes planning, Antigravity setup, developer review, Git operations and later release work.
 
 1. **Verify the current baseline.** Read the assignment and local handover first, then run the commands below. Keep SQLite for local development and use a separate PostgreSQL test database for backend verification. Preserve existing migrations and do not reset the local database.
 2. **Prepare deployment and demo data.** The idempotent `seed_demo` uses the scheduling services to create availability, every booking state, a supporting provider, notes and events, two alert examples and eight weeks of reporting data. Follow the [deployment guide](deployment.md) to set up the free services and keep secrets in the environment.
@@ -113,3 +115,12 @@ A smoke check in production settings against the disposable PostgreSQL database 
 | 8 | Verify clinic and provider KPIs, the two breakdown charts, the eight-week series and No data weeks. |
 | 9 | Verify actors, timestamps, status changes, cancellation reason, assignments and note events. Check that edit and delete endpoints for events are unavailable. |
 | 10 | Verify badge/list agreement, per-user dismissal, final-hour reappearance and alert removal after confirmation or cancellation. Use deterministic tests for exact time boundaries. |
+
+### 3 December 2026 — Public acceptance
+
+- Anonymous HTTPS returned the real login form and a WhiteNoise stylesheet with HTTP 200 and HSTS. The first login request was 0.33 seconds, with the app already awake. GitHub's anonymous repository API confirmed the repository is public and uses `main`.
+- Headless Chrome used separate sessions for front desk and each provider. Checked both roles, secure cookies, authenticated POSTs, denied direct access, the booking lifecycle, same-row archive and restore, care teams, note ordering and author-only editing, and timed alerts. Checked the application timeline and its event details.
+- Verified server-side search, filtering and page navigation, recurring bulk slot generation with an actual booking collision, and the protected day CSV. Both roles rendered the three Chart.js charts. FullCalendar rendered day, week and month views, accepted the provider filter, and kept unauthorized details out of its feed.
+- Used only newly created synthetic records for live writes through the application. Archived the acceptance appointments and slots through the normal workflow, preserving the patient and audit history. The first pagination assertion used the smoke script's current page as the base for a query-only link. It passed after resolving that link against the appointment list URL.
+- Separately ran `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py migrate --check`, and `manage.py test --verbosity 1` with the local virtual environment. The SQLite run passed 119 tests and skipped the two PostgreSQL-only races in 49.858 seconds. The earlier disposable PostgreSQL run passed all 121. Tests with isolated clocks and database connections supply exact boundary, per-user dismissal, constraint, rollback and concurrency coverage.
+- Reviewed the five starter documents, checked relative links, and reviewed tracked content and historical Git blobs for credential and private-data markers. The submission contains the intended disposable reviewer login only. Database and signing credentials stay in the host environment.
