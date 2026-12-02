@@ -1,11 +1,11 @@
 # Submission
 
-Release draft. Production preparation is complete. Public deployment and reviewer sign-in are pending.
+Release draft. The developer reported a successful Render deploy. The public URL and live sign-in checks are pending.
 
 ## Links
 
 - **GitHub repository** [Clinic Appointment Scheduling System](https://github.com/krishna2029/client-appointment-scheduling-), branch `main`.
-- **Live application** Pending deployment and live verification.
+- **Live application** Pending public URL and live verification.
 
 ## Notes for the reviewer
 
@@ -15,10 +15,10 @@ The seed creates four synthetic accounts, patients, availability, examples of ev
 
 | Role | Email | Password |
 |------|-------|----------|
-| Front desk | `demo-desk@example.com` | Pending live seed and sign-in check |
-| Provider | `demo-provider-avery@example.com` | Pending live seed and sign-in check |
-| Provider | `demo-provider-riley@example.com` | Pending live seed and sign-in check |
-| Provider | `demo-provider-morgan@example.com` | Pending live seed and sign-in check |
+| Front desk | `demo-desk@example.com` | Pending live sign-in check |
+| Provider | `demo-provider-avery@example.com` | Pending live sign-in check |
+| Provider | `demo-provider-riley@example.com` | Pending live sign-in check |
+| Provider | `demo-provider-morgan@example.com` | Pending live sign-in check |
 
 These email addresses come from the seed command. The disposable demo password is supplied at seed time and should be shared with the reviewer through the handoff.
 
@@ -29,7 +29,7 @@ These email addresses come from the seed command. The disposable demo password i
 | Frontend | Django templates, Bootstrap 5, Chart.js, FullCalendar | Server-rendered workflows with charts and a read-only calendar |
 | Backend | Python 3.14, Django 5.2, Gunicorn, WhiteNoise | Built-in authentication, scoped ORM queries and transactions, served with collected static files |
 | Database | SQLite locally, PostgreSQL for deployment | `DATABASE_URL` selects PostgreSQL via Psycopg |
-| Hosting | Render Free and Supabase Free prepared | Public URL and live verification are pending |
+| Hosting | Render Free and Supabase Free | Supabase seed and Render deploy reported successful. Public URL and live verification are pending. |
 
 ## Goal checklist
 

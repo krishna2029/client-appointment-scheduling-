@@ -10,11 +10,13 @@ Use Supabase for PostgreSQL and a Render Free Python web service for Django. Dja
 4. Replace the password placeholder with the URL-encoded database password and set `sslmode=require`. You can encode the password in PowerShell using the following commands. Keep this shell open through the Render setup so you can reuse the URI.
 
    ```powershell
+   $clinicPoolerTemplate = (Read-Host 'Paste the unedited Session pooler URI from Supabase Connect').Trim()
+   if ($clinicPoolerTemplate -notmatch '\[(YOUR-DATABASE-PASSWORD|YOUR-PASSWORD)\]') {
+       throw 'Copy the URI from Supabase with its original password placeholder still present.'
+   }
    $clinicDbPassword = [System.Net.NetworkCredential]::new('', (Read-Host 'Supabase database password' -AsSecureString)).Password
    $clinicEncodedPassword = [Uri]::EscapeDataString($clinicDbPassword)
-   $clinicPoolerTemplate = Read-Host 'Paste the Session pooler URI with its [YOUR-PASSWORD] placeholder'
-   $clinicPoolerUrl = $clinicPoolerTemplate.Replace('[YOUR-PASSWORD]', $clinicEncodedPassword)
-   # Use the exact placeholder from the copied URI in .Replace() if it differs.
+   $clinicPoolerUrl = $clinicPoolerTemplate -replace '\[(YOUR-DATABASE-PASSWORD|YOUR-PASSWORD)\]', $clinicEncodedPassword
    if ($clinicPoolerUrl -match '[?&]sslmode=') {
        $clinicPoolerUrl = $clinicPoolerUrl -replace '([?&])sslmode=[^&]*', '${1}sslmode=require'
    } elseif ($clinicPoolerUrl.Contains('?')) {
@@ -71,8 +73,16 @@ On a fresh database, the seed creates four ordinary login accounts with the same
    |---|---|
    | `PYTHON_VERSION` | `3.14.10` |
    | `DJANGO_DEBUG` | `0` |
-   | `DJANGO_SECRET_KEY` | Use Render's **Generate** option and keep the same value across redeploys. |
+   | `DJANGO_SECRET_KEY` | Generate it with the Django command below and keep the same value across redeploys. |
    | `DATABASE_URL` | Paste the same session-pooler URI you used locally, with `sslmode=require`. |
+
+   Generate a key that passes Django's deployment checks and copy it without printing it.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -B -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())" | Set-Clipboard
+   ```
+
+   Paste it into Render's `DJANGO_SECRET_KEY` field. If a build failed with `security.W009`, replace the previous key under **Environment**, then choose **Save, rebuild, and deploy**. [Render environment variable settings](https://render.com/docs/configure-environment-variables)
 
    To copy the completed URI without printing it, run `Set-Clipboard -Value $clinicPoolerUrl` in the same PowerShell session. Paste it into Render's `DATABASE_URL` field, then run `Set-Clipboard -Value ''` and `Remove-Variable clinicPoolerUrl`.
 
@@ -87,3 +97,5 @@ On a fresh database, the seed creates four ordinary login accounts with the same
 3. Run the ten [end-to-end checks](plan.md#end-to-end-acceptance-checklist). Record the deployed commit, exact public URL and observed cold-start behavior in [SUBMISSION.md](../SUBMISSION.md). Share the disposable demo password through the reviewer handoff. Keep the Django signing key and database credentials private.
 
 HSTS applies to the configured app host for one year. The production check explicitly silences Django's HSTS subdomain and preload suggestions. The Render proxy supplies the HTTPS protocol header, so Django recognizes hosted HTTPS requests when applying redirects, checking CSRF and setting secure cookies.
+
+If startup reports a DNS error and the reported hostname contains password text or a bracket, rebuild the URI using step 1. The placeholder is replaced in full, including its brackets, and reserved characters in the password are percent-encoded. Run `manage.py migrate --check` against the rebuilt URI to verify the connection before replacing Render's `DATABASE_URL`. Share only logs with any credential fragments removed. [PostgreSQL connection URI format](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
