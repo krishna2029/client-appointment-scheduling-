@@ -943,3 +943,11 @@ The protected dashboards now display scoped KPI counts and three Chart.js charts
 ### What you corrected in Task 12
 
 The first full test run passed all 110 tests. No test-driven corrections were needed.
+
+### What you got for Task 13
+
+Codex added the FullCalendar page and a bounded event feed using the existing scope helpers. Calendar events show their status and link to the authorized appointment or availability detail. The existing table forms and pagination remain in place.
+
+### What you corrected in Task 13
+
+The first browser check received HTTP 500 from the event feed, and the first suite reported six errors. Django's SQLite backend rejected the positive-integer field type when multiplying slot minutes by a duration. Casting minutes to an integer inside the expression fixed the calculation. A second headless Chrome run confirmed that day, week, month, provider filtering and detail links worked at both requested window widths in `Asia/Kolkata`.

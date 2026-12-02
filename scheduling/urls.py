@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import alert_views, appointment_views, care_team_views, schedule_views, views
+from . import alert_views, appointment_views, calendar_views, care_team_views, schedule_views, views
 
 app_name = 'scheduling'
 
@@ -20,6 +20,8 @@ urlpatterns = [
     path('availability/<int:pk>/book/', appointment_views.appointment_book, name='appointment_book'),
     path('availability/<int:slot_pk>/patient/new/', views.patient_create, name='booking_patient_create'),
     path('appointments/', appointment_views.appointment_list, name='appointment_list'),
+    path('calendar/', calendar_views.schedule_calendar, name='schedule_calendar'),
+    path('calendar/events/', calendar_views.schedule_calendar_events, name='schedule_calendar_events'),
     path('appointments/alerts/', alert_views.appointment_alert_list, name='appointment_alert_list'),
     path('appointments/alerts/<int:pk>/dismiss/', alert_views.appointment_alert_dismiss, name='appointment_alert_dismiss'),
     path('appointments/export/', schedule_views.daily_schedule_csv, name='daily_schedule_csv'),

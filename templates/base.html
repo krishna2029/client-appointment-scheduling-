@@ -15,6 +15,7 @@
         <nav class="nav me-auto" aria-label="Clinic">
           <a class="nav-link px-2" href="{% url 'scheduling:availability_list' %}">Availability</a>
           <a class="nav-link px-2" href="{% url 'scheduling:appointment_list' %}">Appointments</a>
+          <a class="nav-link px-2" href="{% url 'scheduling:schedule_calendar' %}">Calendar</a>
           {% if user.role == 'FRONT_DESK' %}
             <a class="nav-link px-2" href="{% url 'scheduling:appointment_alert_list' %}">
               Alerts <span class="badge text-bg-warning">{{ alert_count }}</span>

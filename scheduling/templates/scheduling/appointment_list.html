@@ -3,7 +3,10 @@
 {% block title %}Appointments | Clinic Scheduler{% endblock %}
 
 {% block content %}
-<h1 class="h2 mb-3">{% if archived %}Archived appointments{% else %}Appointments{% endif %}</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h2 mb-0">{% if archived %}Archived appointments{% else %}Appointments{% endif %}</h1>
+  <a class="btn btn-outline-primary" href="{% url 'scheduling:schedule_calendar' %}">Calendar view</a>
+</div>
 <nav class="nav nav-tabs mb-3" aria-label="Appointment lists">
   <a class="nav-link{% if not archived %} active{% endif %}" {% if not archived %}aria-current="page"{% endif %}
      href="{% url 'scheduling:appointment_list' %}">Active</a>

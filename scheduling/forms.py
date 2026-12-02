@@ -1,5 +1,5 @@
 import re
-from datetime import time, timedelta
+from datetime import UTC, time, timedelta
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -248,4 +248,30 @@ class DailyScheduleForm(forms.Form):
                 cleaned['before_at'] = local_midnight(cleaned['date'] + timedelta(days=1))
             except OverflowError:
                 self.add_error('date', 'Date is outside the supported range.')
+        return cleaned
+
+
+class CalendarRangeForm(forms.Form):
+    start = forms.DateTimeField()
+    end = forms.DateTimeField()
+    provider = forms.ModelChoiceField(queryset=User.objects.none(), required=False)
+
+    def __init__(self, *args, providers, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['provider'].queryset = providers
+
+    def clean(self):
+        cleaned = super().clean()
+        for field in ('start', 'end'):
+            if field in cleaned:
+                try:
+                    cleaned[field] = cleaned[field].astimezone(UTC)
+                except OverflowError:
+                    self.add_error(field, 'Date is outside the supported range.')
+        if 'start' in cleaned and 'end' in cleaned:
+            span = cleaned['end'] - cleaned['start']
+            if span <= timedelta(0):
+                self.add_error('end', 'End must be after start.')
+            elif span > timedelta(days=45):
+                self.add_error('end', 'Choose a range of 45 days or fewer.')
         return cleaned

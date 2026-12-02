@@ -111,3 +111,5 @@ Bulk availability also writes to the same `scheduling_appointment` table. The da
 One appointment and one user can each have many dismissal rows. A unique constraint permits one row per appointment and user. A second dismissal during the final hour updates the stored time. The database uses the existing appointment `(status, starts_at)` index and the unique dismissal pair for lookups. Alert counts are computed from current rows.
 
 Dashboard counts and weekly rates are computed from scoped appointment rows. They add no tables or stored totals. If the data grows substantially, profile the conditional aggregate and weekly timestamp grouping before adding reporting indexes or materialized totals.
+
+The calendar uses the appointment start field and computes the end from duration in the overlap query. It adds no tables or indexes. As the schedule grows, profile the query for a busy clinic-wide month because computed end times can still require scanning earlier candidates.

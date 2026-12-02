@@ -52,3 +52,7 @@ Started after committing the timeline. Added the dismissal migration, shared ale
 ## 2 December 2026 — Dashboard analytics
 
 Built the database aggregates and documented which metrics include archives, then added charts and table fallbacks. Verified timezone boundaries, role scoping and chart initialization in Chrome. The slice took about five minutes through verification. Calendar and table navigation are next.
+
+## 2 December 2026 — Calendar and table interface
+
+Added the bounded schedule feed and calendar navigation while preserving the table queries. The first browser check and test suite caught a SQLite duration-expression error. Fixed the field type and reran Chrome and the full suite. The slice took about six minutes through verification. Deployment and end-to-end verification are next.

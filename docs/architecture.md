@@ -90,3 +90,9 @@ The dashboard starts with the authorized booked-appointment QuerySet. Front desk
 Today and week boundaries follow the application timezone. Weeks begin on Monday. The eight-week series includes the current partial week and the previous seven. Today counts all unarchived booked rows scheduled today. Current check-ins and upcoming confirmed appointments also use unarchived bookings. Upcoming means a start strictly after now. Current-week breakdowns count all booked statuses by scheduled date, including archives, and the no-show KPI includes archived outcomes. Available slots are outside the dashboard's booked scope.
 
 The weekly rate is `NO_SHOW / (NO_SHOW + CHECKED_IN + COMPLETED) × 100`, grouped by scheduled week. Archived outcomes remain in that calculation. A week with no eligible outcomes is JSON `null` and displays as No data. Django's `json_script` safely sends aggregate values to Chart.js. The same values are available as dashboard lists and a table.
+
+## Schedule calendar
+
+FullCalendar loads day, week and month views from a read-only endpoint. The endpoint combines the existing availability and booked-appointment scopes. Providers see their own available slots and the bookings they schedule or support. Front desk sees the clinic schedule. Archive exclusion and provider selection apply to the scoped query.
+
+Calendar requests carry a start and exclusive end, with at most 45 days per request. The database includes events that overlap the range and excludes events just touching an edge. The feed returns event ID, title, local start and end with offsets, colour and an existing authorized detail link. Patient contacts, notes and audit details stay on their own pages. The calendar uses the configured timezone, with the Luxon adapter when a named zone is needed. Existing appointment and availability tables remain available from the same navigation.

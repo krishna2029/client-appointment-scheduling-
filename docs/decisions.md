@@ -112,3 +112,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to report operational KPIs from the active schedule and scheduled-week outcomes from the full booking history. Weeks start Monday and the series includes this week plus the previous seven.
 - **Considered** using a rolling 56-day window and filtering archived records out of every metric.
 - **Why** Calendar weeks match how staff read their schedules. Preserving archived outcomes keeps historical rates stable when a booking is archived. Counting distinct checked-in patients keeps a patient with two simultaneous check-ins from inflating that headline number.
+
+## Decision 19
+
+- **Chose** a read-only calendar feed with the same role scopes as the tables and a 45-day request cap.
+- **Considered** preloading the entire schedule and enabling drag-and-drop changes.
+- **Why** The cap fits a six-week month grid. Fetching only overlapping events reduces exposed data and keeps the existing server-side scheduling and audit workflow in charge of changes. Events link to the existing detail pages.
