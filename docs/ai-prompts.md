@@ -802,3 +802,57 @@ Codex verified the Task 8 commit and added front-desk bulk generation and CSV ex
 ### What you corrected
 
 The first full run passed all 91 tests. No test-driven corrections were required in this slice.
+
+## Display the immutable timeline and add unconfirmed alerts
+
+### Prompt
+
+> Implement Tasks 10 and 11 as two separate implementation slices.
+>
+> ### Task 10: Immutable audit timeline
+>
+> - Display existing AppointmentEvent records on the appointment detail page in chronological order.
+> - Show event type, timestamp, actor, old/new status, cancellation reason, provider reassignment, supporting-provider additions/removals and visit-note events where applicable.
+> - Apply existing appointment visibility permissions, including archived history.
+> - Verify that no application or admin endpoint allows event editing or deletion.
+> - Review existing event coverage and atomicity. Fix genuine gaps without redesigning the audit system.
+> - Test event ordering, visibility, immutability, completeness and unauthorized access.
+>
+> ### Task 11: Unconfirmed appointment alerts
+>
+> Implement the approved AlertDismissal model and required migration.
+>
+> - Alerts are visible only to front desk users.
+> - Show REQUESTED appointments scheduled within the next 24 hours.
+> - Display an alert count badge in shared navigation.
+> - Provide an alert listing with appointment detail links.
+> - Allow authenticated front desk users to dismiss alerts using CSRF-protected POST requests.
+> - If an alert was dismissed before the one-hour threshold, it must reappear when the appointment enters its final hour and remains REQUESTED.
+> - A dismissal made during the final-hour window should remain effective for that user.
+> - Confirmed, cancelled and otherwise ineligible appointments must not generate these alerts.
+> - Use timezone-aware comparisons and explicitly test exact 24-hour and one-hour boundaries.
+> - Respect approved archive rules and document the behavior.
+> - Do not introduce background jobs, Celery, Redis or unnecessary dependencies.
+>
+> Test alert eligibility, badge counts, dismissal persistence, threshold reappearance, role restrictions, CSRF and status changes.
+>
+> ### Execution rules
+>
+> - Reuse existing models, services, authorization helpers and Bootstrap templates.
+> - Keep implementation simple.
+> - Run the full test suite and migration checks after each task.
+> - Maintain separate meaningful commits for Tasks 10 and 11.
+> - Update PROGRESS.md and relevant starter docs, including the actual prompt and implementation decisions.
+> - Report genuine errors, corrections, test results, actual time and limitations.
+> - Do not fabricate tests, deployment results or implementation history.
+> - Avoid verbose explanations during execution; provide a concise final technical summary.
+> - Push reviewed commits if all verification checks pass.
+> - Stop after Tasks 10 and 11.
+
+### What you got for Task 10
+
+The appointment detail displays existing events with actor and time, ordered by timestamp and primary key. Tests cover required event types, archived and unauthorized reads, and the absence of edit and delete routes in the app and admin.
+
+### What you corrected in Task 10
+
+The first full test run passed all 96 tests. The review found the required events and atomic writes already in place. No changes to the audit writers were needed.

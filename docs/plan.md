@@ -40,3 +40,7 @@ Verified the Task 7 commit, then extended its scoped appointment list with valid
 ## 2 December 2026 — Bulk availability and daily CSV export
 
 Verified the committed appointment list and reused the scheduling conflict policy and local date boundaries. Implemented the recurrence form, batch transaction and CSV export, then verified both paths against SQLite. The session took about six minutes. No slice-specific estimate was recorded. The next slice is the audit timeline display.
+
+## 2 December 2026 — Immutable timeline
+
+Reviewed which scheduling actions already write events, then connected those records to the protected appointment detail. Verified the history display, visibility, unavailable edit and delete routes, and existing rollback tests. The session took about three minutes through verification. Unconfirmed appointment alerts are next.

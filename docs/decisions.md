@@ -94,3 +94,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** a one-day CSV with scheduling fields and patient name, escaped text cells and no patient contact details.
 - **Considered** exporting the full patient record and appointment notes.
 - **Why** The schedule is enough for daily coordination. Limiting fields reduces exposure to sensitive information, and escaping formula-like text reduces the risk of spreadsheet interpretation. [OWASP CSV guidance](https://wstg.owasp.org/latest/11-Injection/20-CSV_Injection/)
+
+## Decision 16
+
+- **Chose** to display existing audit events on the scoped appointment detail page with no audit-specific routes.
+- **Considered** adding a separate history page and copying provider labels into old event rows.
+- **Why** The detail page already applies the care-team visibility rules. Rendering existing payloads preserves the original event data. The timeline shows a provider's stored ID if their user record is gone.

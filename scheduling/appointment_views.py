@@ -17,6 +17,7 @@ from .services import (
     can_write_visit_notes, change_appointment_status, reassign_appointment, set_booking_archived,
     visible_booked_appointments_for,
 )
+from .timeline import appointment_timeline
 
 
 Status = Appointment.Status
@@ -95,6 +96,7 @@ def appointment_detail(request, pk):
         'reassign_form': ReassignmentForm(appointment=appointment) if at_front_desk and can_reassign(appointment) else None,
         'supporting_form': SupportingProviderForm(appointment=appointment) if at_front_desk else None,
         'can_write_notes': can_write_visit_notes(request.user, appointment),
+        'timeline': appointment_timeline(appointment),
     })
 
 

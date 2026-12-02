@@ -45,7 +45,7 @@ The status service checks the current state against a transition table. Front de
 
 Front desk may reassign a non-archived `REQUESTED` or `CONFIRMED` row. Reassignment locks both providers in primary-key order, checks the destination's calendar and updates the provider on the same row. Archiving only changes visibility. Active booked appointments continue to reserve their time, and restoring one checks its range again. Restoring a terminal row makes its history visible without reserving capacity. Authorized status changes can still be recorded on archived bookings.
 
-Booking, status changes, reassignment and archive toggles create events in the same transaction as the appointment update. The event includes the acting user and old and new values. A failed event write rolls back the appointment change. Events have no edit or delete views and no Django admin registration. The timeline display is scheduled for a later slice.
+Booking, status changes, reassignment and archive toggles create events in the same transaction as the appointment update. The event includes the acting user and old and new values. A failed event write rolls back the appointment change. Events have no edit or delete views and no Django admin registration. The appointment detail loads the audit timeline after checking appointment visibility.
 
 ## Supporting providers and visit notes
 
@@ -72,3 +72,7 @@ Front desk submits the bulk form as a CSRF-protected POST. The form applies the 
 The scheduling service locks the provider once and runs the shared overlap check for each candidate. A conflict is returned as a skipped slot and the service continues. An unexpected write failure rolls back the entire batch. Results are rendered after the transaction commits. Archived active bookings keep their reserved time during the batch.
 
 The CSV view checks the front-desk role before reading appointments. The chosen local date uses the same midnight bounds as the appointment list. The export includes all non-archived rows that start on that day, including availability and booked outcomes. An optional provider filter narrows the result. The CSV contains patient names and omits contact details and visit notes. Python's CSV writer quotes fields, and spreadsheet formula-like name values receive a leading apostrophe. The response is a UTF-8 download with a no-store cache directive.
+
+## Read-only audit timeline
+
+Authorized users, including assigned supporters, can read the timeline from the appointment detail page. The view uses the same permission check for archived and non-archived detail pages. Events sort by timestamp and then primary key. The view joins actors in the event query and loads users referenced by event payloads in one additional query. If a historical provider record is gone, the stored ID still appears. Note events show the author and note identifier alongside the event time.
