@@ -2,6 +2,7 @@ from datetime import UTC, timedelta
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Patient(models.Model):
@@ -109,3 +110,14 @@ class AppointmentEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=['appointment', 'created_at'], name='appt_event_appt_time_idx')]
+
+
+class AlertDismissal(models.Model):
+    appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    dismissed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['appointment', 'user'], name='unique_appointment_alert_dismissal'),
+        ]

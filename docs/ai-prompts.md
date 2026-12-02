@@ -856,3 +856,11 @@ The appointment detail displays existing events with actor and time, ordered by 
 ### What you corrected in Task 10
 
 The first full test run passed all 96 tests. The review found the required events and atomic writes already in place. No changes to the audit writers were needed.
+
+### What you got for Task 11
+
+The alert list and badge share one front-desk query. The dismissal table stores one timestamp per appointment and user. Early dismissals expire exactly one hour before the scheduled start, and dismissals in the final hour remain effective. Archived requests still alert and display an Archived label.
+
+### What you corrected in Task 11
+
+The first full run reported four failures and two errors. The tests patched Django's shared `timezone.now` to a date beyond the login session expiry, so authenticated requests redirected to login. Codex scoped the clock patch to the scheduling service. The same timestamps can now exercise alert boundaries without changing the session clock.

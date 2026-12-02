@@ -96,3 +96,16 @@ Assignment events retain the provider ID and assignment timestamp. Note events r
 The paginated list uses the existing appointment and supporting-provider indexes. Timestamp range filters compare the stored `starts_at` directly. The substring search on patient name and computed provider-name ordering are candidates for profiling at higher volumes. This slice adds no tables, columns or indexes.
 
 Bulk availability also writes to the same `scheduling_appointment` table. The daily export reuses the appointment start-time and provider fields and adds no stored export data.
+
+## Alert dismissals
+
+`scheduling.0005_alert_dismissal` creates `scheduling_alertdismissal`.
+
+| Column | Django field type |
+|---|---|
+| `id` | `BigAutoField`, primary key |
+| `appointment_id` | Required protected foreign key to `scheduling_appointment` |
+| `user_id` | Required protected foreign key to `accounts_user` |
+| `dismissed_at` | `DateTimeField`, defaults to the current time |
+
+One appointment and one user can each have many dismissal rows. A unique constraint permits one row per appointment and user. A second dismissal during the final hour updates the stored time. The database uses the existing appointment `(status, starts_at)` index and the unique dismissal pair for lookups. Alert counts are computed from current rows.

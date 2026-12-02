@@ -44,3 +44,7 @@ Verified the committed appointment list and reused the scheduling conflict polic
 ## 2 December 2026 — Immutable timeline
 
 Reviewed which scheduling actions already write events, then connected those records to the protected appointment detail. Verified the history display, visibility, unavailable edit and delete routes, and existing rollback tests. The session took about three minutes through verification. Unconfirmed appointment alerts are next.
+
+## 2 December 2026 — Unconfirmed appointment alerts
+
+Started after committing the timeline. Added the dismissal migration, shared alert query, list and badge, then tested the clock boundaries and role checks. Isolated the test clock from session expiry and reran the full suite. The slice took about five minutes through verification. Dashboard analytics are next.

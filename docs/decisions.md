@@ -100,3 +100,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to display existing audit events on the scoped appointment detail page with no audit-specific routes.
 - **Considered** adding a separate history page and copying provider labels into old event rows.
 - **Why** The detail page already applies the care-team visibility rules. Rendering existing payloads preserves the original event data. The timeline shows a provider's stored ID if their user record is gone.
+
+## Decision 17
+
+- **Chose** one timestamped dismissal per appointment and front-desk user. An early dismissal expires when the final hour begins. A final-hour dismissal lasts through the start.
+- **Considered** sharing one dismissal across all front-desk users and keeping final-hour alerts visible after a second dismissal.
+- **Why** Each user's dismissal is independent, and the timestamp captures the exact boundary without extra alert state or a background job. Archived requests still alert because archive controls schedule visibility and leaves the request unconfirmed.

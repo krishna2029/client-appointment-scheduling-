@@ -16,6 +16,9 @@
           <a class="nav-link px-2" href="{% url 'scheduling:availability_list' %}">Availability</a>
           <a class="nav-link px-2" href="{% url 'scheduling:appointment_list' %}">Appointments</a>
           {% if user.role == 'FRONT_DESK' %}
+            <a class="nav-link px-2" href="{% url 'scheduling:appointment_alert_list' %}">
+              Alerts <span class="badge text-bg-warning">{{ alert_count }}</span>
+            </a>
             <a class="nav-link px-2" href="{% url 'scheduling:bulk_availability' %}">Bulk availability</a>
             <a class="nav-link px-2" href="{% url 'scheduling:daily_schedule_csv' %}">Schedule CSV</a>
             <a class="nav-link px-2" href="{% url 'scheduling:patient_list' %}">Patients</a>

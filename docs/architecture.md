@@ -76,3 +76,9 @@ The CSV view checks the front-desk role before reading appointments. The chosen 
 ## Read-only audit timeline
 
 Authorized users, including assigned supporters, can read the timeline from the appointment detail page. The view uses the same permission check for archived and non-archived detail pages. Events sort by timestamp and then primary key. The view joins actors in the event query and loads users referenced by event payloads in one additional query. If a historical provider record is gone, the stored ID still appears. Note events show the author and note identifier alongside the event time.
+
+## Unconfirmed appointment alerts
+
+The front-desk alert page and navigation badge use the same QuerySet. It selects `REQUESTED` appointments with a future start at most 24 hours away. The alert page uses its row count for the badge. On other pages the badge runs a count only when rendered. Alerts are computed per request, so time and status changes take effect on the next page load.
+
+Each front-desk user can dismiss an alert with a CSRF-protected POST. The service locks the appointment and rechecks alert eligibility before storing the dismissal. An early dismissal hides an alert until its final hour begins. A dismissal at or after the one-hour threshold hides it through the start. Dismissals are per user. Archived requests still appear while eligible and are labeled Archived. This keeps the unconfirmed reminder visible without putting the appointment back into the active schedule.

@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from accounts.models import User
 
-from .models import Appointment, AppointmentEvent, Patient, SupportingProvider, VisitNote
+from .models import AlertDismissal, Appointment, AppointmentEvent, Patient, SupportingProvider, VisitNote
 from .recurrence import MAX_GENERATION_SLOTS
 
 
@@ -359,3 +359,29 @@ def save_visit_note(*, actor, appointment_id, content, note_id=None):
             note.save(update_fields=['content', 'updated_at'])
             _record_event(appointment, actor, AppointmentEvent.Type.VISIT_NOTE_UPDATED, old_value, _note_metadata(note))
     return note
+
+
+def appointment_alerts_for(actor, *, now=None):
+    _require_front_desk(actor)
+    now = timezone.now() if now is None else now.astimezone(UTC)
+    final_hour = timedelta(hours=1)
+    candidates = Appointment.objects.filter(
+        status=Status.REQUESTED, starts_at__gt=now, starts_at__lte=now + timedelta(hours=24),
+    )
+    dismissals = AlertDismissal.objects.filter(appointment_id=OuterRef('pk'), user=actor, dismissed_at__lte=now)
+    final_hour_dismissals = dismissals.filter(dismissed_at__gte=OuterRef('starts_at') - final_hour)
+    return candidates.filter(
+        (Q(starts_at__gt=now + final_hour) & ~Exists(dismissals))
+        | (Q(starts_at__lte=now + final_hour) & ~Exists(final_hour_dismissals))
+    )
+
+
+@transaction.atomic
+def dismiss_appointment_alert(*, actor, appointment_id):
+    _require_front_desk(actor)
+    _lock_appointment(Appointment.objects.filter(status=Status.REQUESTED), appointment_id)
+    now = timezone.now()
+    get_object_or_404(appointment_alerts_for(actor, now=now), pk=appointment_id)
+    AlertDismissal.objects.update_or_create(
+        appointment_id=appointment_id, user=actor, defaults={'dismissed_at': now},
+    )
