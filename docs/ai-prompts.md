@@ -1,5 +1,24 @@
 # AI prompts
 
+## How AI was used
+
+ChatGPT helped with planning and prompt drafting. The initial setup used Antigravity, then Codex in VS Code helped implement, test and document one slice at a time. I chose the scope and approved the rules, directed corrections and managed the hosting setup. The verbatim log below starts with the Codex handover. Earlier planning and setup are described at the level supported by the available record.
+
+## Correction index
+
+| Stage | What went wrong | What changed |
+|---|---|---|
+| Accounts | The initial code accessed the manager through a user instance. Some admin tests also expected the wrong redirect. | Used the model manager and tested the actual admin redirects. |
+| Booking | A direct status request for an available slot did not explain why booking was required first. | Added a clear validation response and a regression test. |
+| Alerts | The test clock also affected session expiry. | Scoped the mock to the scheduling clock so authentication kept its real time. |
+| Calendar | SQLite rejected a duration expression and the browser received HTTP 500. | Cast the minutes operand to an integer, then reran the suite and browser checks. |
+| Hosting | Render rejected the signing key, then startup failed because the pooler URI was malformed. | Generated a key with Django and used the complete URL-encoded pooler URI. |
+| Frontend | A sidebar fallback put the signed-in email in the provider directory response. | Used the available display name and clinic role in the sidebar. |
+| IST | A slot end could fit in UTC and overflow on display in IST. | Checked the local display range and adjusted the test fixtures for IST. |
+| Reviewer handoff | The previously documented provider addresses had changed on the deployed demo. | Verified the live directory and provider logins, then corrected the submission. |
+
+## Chronological prompt log
+
 The prompts you actually used, in the order you used them, grouped by what you were trying to achieve. For each significant one: what you asked, what you got back, and what you had to correct.
 
 Include at least one prompt that produced something wrong, and what you did about it.
@@ -1409,3 +1428,45 @@ The first test run exposed UTC assumptions in the availability and bulk fixtures
 ### What you got and what you corrected
 
 The public repository contained all five required docs and the completed submission file. One of the originally documented provider logins failed on the hosted site. Codex verified the three current synthetic provider logins from the hosted directory and corrected the submission. The clinic's front-desk login, seeded data and IST calendar were also confirmed.
+
+## Reconcile the project documentation
+
+### Prompt
+
+> Review and finalize the project documentation using the reconstructed Markdown files inside documentation-review/.
+>
+> These documents were prepared from the original assignment, project planning discussions, approved design decisions and implementation reports.
+>
+> Your task is documentation reconciliation, not application development.
+>
+> 1. Read the original README.md and all existing documentation.
+> 2. Compare the reconstructed documents against the actual source code, migrations, configuration, services and Git history.
+> 3. Correct any inaccurate technical details.
+> 4. Verify every database table, field type, constraint, relationship and index in schema.md.
+> 5. Preserve the actual chronological AI prompts already recorded in the original ai-prompts.md. Merge the improved explanations without inventing or removing significant AI usage records.
+> 6. Ensure decisions.md describes genuine decisions, rejected alternatives, reasoning and at least one actual reversal.
+> 7. Distinguish my overall project development time from individual AI execution times. Ask me for the actual total if necessary.
+> 8. Complete SUBMISSION.md using the verified GitHub URL, deployed application URL, reviewer demo credentials and final test results.
+> 9. Preserve the original assignment's required headings and answer every question.
+> 10. Use simple, natural technical English appropriate for a final-year B.Tech student.
+>
+> Writing style:
+>
+> - Prefer concise explanations over lengthy execution logs.
+> - Explain why decisions were made, not just what was implemented.
+> - Avoid unnecessary corporate terminology.
+> - Avoid repetitive descriptions of tool execution.
+> - Preserve genuine technical mistakes and their corrections.
+> - Accurately distinguish developer decisions from AI-assisted implementation.
+>
+> Do not modify application functionality, fabricate manual development work, invent test results, alter Git history or conceal actual AI usage.
+>
+> Do not expose production secrets.
+>
+> Replace the existing documentation only after reconciling it with the actual repository. Remove the temporary documentation-review folder when finished.
+>
+> Show me the final documentation changes before committing or pushing.
+
+### What you got
+
+Codex compared the drafts with the assignment, Git commits, services and migrated schemas. The existing prompt entries remain in their original order. The final docs separate the developer-confirmed time, AI execution timings, live acceptance and local test results.

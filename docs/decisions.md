@@ -1,150 +1,55 @@
 # Decisions
 
-Log the decisions that actually shaped this codebase — the ones where a real alternative existed and
-you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
-one entry must be a decision you later reversed — say what changed your mind. It can be any entry
-below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
+These are the design choices recorded in the planning notes, prompts and implementation history. The developer set the scope, approved the clinic rules and directed the work in slices. Codex assisted with implementation, testing and documentation.
 
-## Decision 1
+## 1. Keep one Django application
 
-- **Chose** a custom `AbstractUser` with unique email and explicit clinic roles in the first migration.
-- **Rejected** keeping Django's username-based user and storing the clinic role in a separate profile.
-- **Why** Email is the required sign-in identifier, and one model stores the email and role together. Extending `AbstractUser` retains Django's password handling, sessions and admin support. A clinic role grants no admin privileges by itself.
+I chose Django templates, sessions and the ORM with separate accounts, scheduling and dashboard apps. I considered a separate frontend and API. The workflows mostly use forms, tables and transactions, so a single service kept deployment and permission checks simpler.
 
-## Decision 2
+## 2. Configure email accounts before the first migration
 
-- **Chose** lowercase email storage and the same normalization during authentication.
-- **Rejected** exact-case sign-in with distinct accounts for addresses that differ only in capitalization.
-- **Why** Staff can type their email in any case. Standard saves store the same value for each spelling, so a database uniqueness check also handles competing account creations.
+I chose a custom user model with a unique email and explicit clinic roles. I considered keeping Django's username login with clinic roles in a separate profile. Starting with the email-based model avoided changing foreign keys and migrating an established user table later.
 
-## Decision 3
+## 3. Keep the slot and booking in the same row
 
-- **Chose** Django's built-in login and logout views, with a reusable check against the existing account role on each protected clinic view.
-- **Rejected** custom authentication code and duplicating the clinic roles in Django groups.
-- **Why** Django handles passwords, sessions, CSRF and safe redirects. The role field supplies the two clinic roles, and each protected view states which roles it allows. The same rule applies whether staff use a link or enter a URL directly.
+I chose a nullable patient on an available appointment row. The alternative was a separate slot and booking table. The stable ID meets the brief and keeps archiving and audit history tied to the original slot. Archived unbooked slots release capacity. Archived active bookings still hold it, because hiding a booking does not cancel it.
 
-## Decision 4
+## 4. Serialize provider capacity checks
 
-- **Chose** to keep the provider directory on the existing accounts table and restrict both clinic directories to front-desk staff.
-- **Rejected** creating a separate provider profile solely to populate the directory.
-- **Why** The user account already has a name, email, active status and role. A second record would duplicate information and require extra synchronization. Provider access to patient data can be scoped to appointment assignments when those exist.
+I chose one shared overlap check inside a transaction. PostgreSQL writers lock provider rows in primary-key order before modifying affected appointments. SQLite uses an immediate write transaction. A form-only check could let two requests both see a free slot before either writes. Local PostgreSQL tests cover competing bookings and competing overlapping slots.
 
-## Decision 5
+## 5. Separate visibility from authority to make changes
 
-- **Chose** to seed synthetic accounts with a password supplied through the environment and match seeded records by their fixed demo email addresses.
-- **Rejected** embedding a default password in the seed command or overwriting existing rows on each run.
-- **Why** The deployment operator chooses the password when seeding. Reruns preserve existing credentials and patient edits. The submission separately gives reviewers the disposable password for the hosted synthetic accounts. The database credentials and Django signing key stay in the environment.
+The early care-team planning draft included visit status actions for supporting providers. I reversed that plan during permission review. The implemented rule gives supporters scoped visibility and author-owned notes, while the scheduling provider can perform permitted visit transitions and front desk manages confirmations, cancellations and reassignment. Reassigning to an existing supporter requires explicitly removing the supporting assignment first, so each change is visible in the timeline.
 
-## Decision 6
+## 6. Record audit events in the same transaction
 
-- **Chose** one appointment row for availability and eventual booking, with one transaction-aware service checking provider capacity.
-- **Rejected** a separate slot table or an end timestamp copied into each row.
-- **Why** The slot keeps its ID and history after booking. Computing the end from start and duration removes a field that could get out of sync. A single check can be reused for edits, restores and future booking operations.
+I chose to write a separate event alongside each audited change. I considered reconstructing history from current status or writing events after a successful commit. Neither reliably preserves both the actor and the previous state. Atomic writes keep the record and event consistent. Note events preserve author and time information while the note row stores the current text.
 
-## Decision 7
+## 7. Keep the list and calendar scoped on the server
 
-- **Chose** to reserve time for non-archived `AVAILABLE` slots and for `REQUESTED`, `CONFIRMED` and `CHECKED_IN` bookings, including archived ones. Terminal `COMPLETED`, `NO_SHOW` and `CANCELLED` rows retain history and release capacity.
-- **Rejected** excluding every archived row from collision checks.
-- **Why** Archiving an unbooked slot frees its time. A booked slot still in progress or waiting for a visit must hold its time even if staff later archive the record. Restore checks capacity again before an unbooked slot becomes active.
+I chose validated GET filters, deterministic sorting and 20-row pages for the appointment table. I rejected loading the entire clinic schedule into the browser. The calendar uses a bounded, read-only feed that reuses the same permission scopes. Drag-and-drop would add another write path to validate and audit.
 
-## Decision 8
+## 8. Reuse availability rules for bulk generation and CSV
 
-- **Chose** reassignment only for non-archived `REQUESTED` and `CONFIRMED` appointments. Check-in marks the point at which the original provider assignment must be preserved.
-- **Considered** allowing reassignment throughout the lifecycle, including while checked in.
-- **Why** A provider change before check-in is a scheduling operation. Keeping the provider fixed from check-in onward preserves who was responsible for the visit. The destination provider's range must be free before the move.
+I chose to generate complete slots from shared time blocks for selected weekdays, with a transaction that skips expected collisions and rolls back unexpected errors. I considered separate commits per slot. A single batch provides a clear result and uses the same provider lock. The daily CSV contains scheduling fields and the patient name, so it can omit contacts and visit notes.
 
-## Decision 9
+## 9. Calculate alerts when staff open the app
 
-- **Chose** to save each audit event in the same transaction as its appointment change.
-- **Considered** writing events after the update had committed.
-- **Why** If saving either row fails, both changes roll back. The event always describes a committed appointment change, and the appointment cannot be changed through these services without its event.
+I chose a shared query for the alert list and badge, with a dismissal timestamp per front-desk user. A task queue and scheduled notifications would add a service for a requirement that needs a page and a count. The timestamp lets an early dismissal expire exactly at the final-hour threshold.
 
-## Decision 10
+## 10. Count no-shows among the relevant outcomes
 
-- **Chose** to require front desk to explicitly remove a supporting assignment before reassigning the appointment to that provider.
-- **Considered** silently removing the supporting assignment as part of reassignment.
-- **Why** The change of responsibilities is visible and both actions have their own audit event. The service checks this rule inside the transaction.
+I chose `NO_SHOW / (NO_SHOW + CHECKED_IN + COMPLETED)` by scheduled week. Dividing by every booking would dilute the rate with pending requests and cancellations. Archived outcomes stay in the weekly history. Daily operational counts exclude archived bookings, and current check-ins count distinct patients.
 
-## Decision 11
+## 11. Use SQLite locally and PostgreSQL for deployment
 
-- **Chose** to make archived notes read-only and require current appointment access for editing an authored note. Note-edit events retain metadata such as the author and update time.
-- **Considered** keeping note-edit access after removal from the care team and copying each prior note body into the timeline.
-- **Why** Access follows the current care team, while the note and its authorship remain visible to authorized readers. The event records that text was edited and when, while the current text stays in one place.
+SQLite simplifies local setup. PostgreSQL on Supabase gives the hosted service persistent data and provider row locks. I avoided putting a SQLite database on Render's ephemeral filesystem. Migrations and the demo seed run explicitly from a workstation. Gunicorn checks for unapplied migrations before listening, and deploys can use the same existing synthetic records.
 
-## Decision 12
+## 12. Build the workflows before polishing the interface
 
-- **Chose** a validated GET form, database filtering, and 20-row pages. Provider options come from the results the user could see on the selected archive tab before applying search filters.
-- **Considered** filtering in the browser or silently ignoring invalid filters.
-- **Why** An authorized database count and a limited page keep patients outside the user's scope out of both the total and the response. Field errors explain invalid links, and bookmarks preserve valid filters.
+I chose to finish forms, permissions, booking rules and the table before adding charts, calendar views and the blue-and-white theme. Starting with an elaborate dashboard would have delayed the workflows that the reviewer needs to test. The later sidebar uses Bootstrap's offcanvas instead of a separate mobile navigation implementation.
 
-## Decision 13
+## 13. Change clinic time from UTC to IST
 
-- **Chose** to compare timestamps against timezone-aware midnight boundaries and to sort with a fixed list of columns and expressions.
-- **Considered** converting every database timestamp to a date during filtering and passing the requested order directly to the database.
-- **Why** The midnight bounds include the entire last local day and keep the timestamp column available for existing indexes. The fixed ordering and primary-key tie-breaker give predictable page boundaries.
-
-## Decision 14
-
-- **Chose** one batch transaction with a provider lock, a 93-day range limit and a 500-candidate limit. The same list of blocks applies to each selected weekday.
-- **Considered** a separate transaction for each slot and a separate editor for every weekday.
-- **Why** A bounded single transaction lets valid slots succeed alongside reported collisions, while a database failure rolls back the batch. Shared blocks keep the form small. Staff can submit another batch when a weekday has different hours.
-
-## Decision 15
-
-- **Chose** a one-day CSV with scheduling fields and patient name, escaped text cells and no patient contact details.
-- **Considered** exporting the full patient record and appointment notes.
-- **Why** The schedule is enough for daily coordination. Limiting fields reduces exposure to sensitive information, and escaping formula-like text reduces the risk of spreadsheet interpretation. [OWASP CSV guidance](https://wstg.owasp.org/latest/11-Injection/20-CSV_Injection/)
-
-## Decision 16
-
-- **Chose** to display existing audit events on the scoped appointment detail page with no audit-specific routes.
-- **Considered** adding a separate history page and copying provider labels into old event rows.
-- **Why** The detail page already applies the care-team visibility rules. Rendering existing payloads preserves the original event data. The timeline shows a provider's stored ID if their user record is gone.
-
-## Decision 17
-
-- **Chose** one timestamped dismissal per appointment and front-desk user. An early dismissal expires when the final hour begins. A final-hour dismissal lasts through the start.
-- **Considered** sharing one dismissal across all front-desk users and keeping final-hour alerts visible after a second dismissal.
-- **Why** Each user's dismissal is independent, and the timestamp captures the exact boundary without extra alert state or a background job. Archived requests still alert because archive controls schedule visibility and leaves the request unconfirmed.
-
-## Decision 18
-
-- **Chose** to report operational KPIs from the active schedule and scheduled-week outcomes from the full booking history. Weeks start Monday and the series includes this week plus the previous seven.
-- **Considered** using a rolling 56-day window and filtering archived records out of every metric.
-- **Why** Calendar weeks match how staff read their schedules. Preserving archived outcomes keeps historical rates stable when a booking is archived. Counting distinct checked-in patients keeps a patient with two simultaneous check-ins from inflating that headline number.
-
-## Decision 19
-
-- **Chose** a read-only calendar feed with the same role scopes as the tables and a 45-day request cap.
-- **Considered** preloading the entire schedule and enabling drag-and-drop changes.
-- **Why** The cap fits a six-week month grid. Fetching only overlapping events reduces exposed data and keeps the existing server-side scheduling and audit workflow in charge of changes. Events link to the existing detail pages.
-
-## Decision 20
-
-- **Chose in the early planning draft** to allow scheduling and supporting providers to perform visit status changes on their assigned appointments.
-- **Later reversed** after reviewing the care-team permissions. Status changes belong to front desk or the scheduling provider, depending on the transition. A supporting assignment grants appointment visibility and permission to write and edit one's own notes.
-- **Why** Helping with a visit does not transfer responsibility for its lifecycle. The implementation keeps the read and mutation query scopes separate. Direct supporting-provider POSTs are denied in the tests.
-
-## Decision 21
-
-- **Chose** Render Free for the single Django service, a Supabase IPv4 session pooler for PostgreSQL, and WhiteNoise for collected static files.
-- **Considered** separate frontend hosting and performing database writes during every Render deploy.
-- **Why** One web service keeps templates, auth and static files on the same origin. The workstation applies migrations explicitly before deployment and seeds only when requested. Gunicorn startup checks for unapplied migrations. Psycopg already parses the pooler URI, so there is no separate parser dependency.
-
-## Decision 22
-
-- **Chose** to build demo appointments with the existing slot, booking, status, care-team and note services. The third reserved provider account is created in the same transaction and marks the schedule as initialized.
-- **Considered** recreating a rolling demo schedule every time the service starts and copying historical event records directly.
-- **Why** Reruns preserve credentials and reviewer edits, and the audit events record operations that actually occurred. The dates in older demo appointments describe when visits were scheduled. Event times describe when the seed committed those actions. Time-sensitive alerts age out normally.
-
-## Decision 23
-
-- **Chose** a shared stylesheet, small Django template partials and Bootstrap's responsive offcanvas for clinic navigation.
-- **Considered** building a separate mobile navigation component and maintaining page-specific styles.
-- **Why** One set of styles applies to both roles, and Bootstrap handles mobile opening, closing and keyboard focus. Appointment labels stay visible alongside their colors, including in the calendar and when a record is archived. The existing page requests, form submissions and permissions still drive the workflows.
-
-## Decision 24
-
-- **Chose** Indian names and matching reserved `example.com` addresses for the synthetic patients and providers.
-- **Considered** reseeding with additional accounts and generating a new schedule for them.
-- **Why** Updating the recognized synthetic rows by their original addresses keeps appointments, notes, passwords and audit history attached to the same records. The seed stops if both addresses already exist, since it cannot safely choose which record to keep.
+The earlier deployment displayed UTC. After the developer asked for clinic time in India, commit `7f548c3` changed form input, calendar display and report boundaries to Asia/Kolkata. I kept the existing UTC instants so the change in display timezone did not move appointments.

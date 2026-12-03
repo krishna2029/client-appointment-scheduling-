@@ -1,6 +1,6 @@
 # Submission
 
-Production acceptance completed on 3 December 2026 with synthetic records on the hosted demo.
+Hosted acceptance completed on 3 December 2026 using synthetic records.
 
 ## Links
 
@@ -9,13 +9,9 @@ Production acceptance completed on 3 December 2026 with synthetic records on the
 
 ## Notes for the reviewer
 
-The seed creates four synthetic accounts, patients, availability, examples of every booked status, an appointment with two authors' notes, and eight weeks of dashboard outcomes. The alert examples are scheduled relative to the first successful seed. See the [free hosting and verification guide](docs/deployment.md).
+The hosted demo uses India Standard Time (UTC+05:30). It contains synthetic patients, availability, the main booking states, care-team notes and eight weeks of dashboard outcomes. The seeded alert examples age out when their scheduled times pass. A new requested booking within 24 hours shows the alert workflow.
 
-The hosted patient directory was updated and checked on 3 December 2026. The three original synthetic patients now appear as Priya Sharma, Rohan Iyer and Meera Singh.
-
-The hosted clinic schedule uses India Standard Time (UTC+05:30).
-
-Render Free can sleep after 15 minutes without inbound traffic. Render documents a wake-up of about one minute. On 3 December 2026, the first HTTPS probe reached the Django login form in 0.33 seconds with no wake-up screen, so it measured an awake response. [Render Free hosting](https://render.com/docs/free#spinning-down-on-idle)
+Render Free can sleep after 15 minutes without traffic. The first visit after sleep can take about a minute. The hosted login was checked over HTTPS. [Render Free hosting](https://render.com/docs/free#spinning-down-on-idle)
 
 ## Demo credentials
 
@@ -39,7 +35,7 @@ Shared disposable password for these synthetic reviewer accounts: `Clint1@001`. 
 
 ## Goal checklist
 
-Each goal was exercised on the hosted application during acceptance. The current local SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. The earlier disposable PostgreSQL 18.2 run passed all 121 tests in that revision. See the [acceptance record](docs/plan.md#3-december-2026--public-acceptance) for the distinction between hosted checks and automated coverage.
+Each goal was exercised on the hosted application during acceptance. On the final code at `c74c30e`, the local SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. All 124 tests passed against disposable PostgreSQL 18.2. Django and migration consistency checks also passed. See the [acceptance record](docs/plan.md#3-december-2026--public-acceptance) for the live checks.
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
@@ -60,11 +56,11 @@ Each goal was exercised on the hosted application during acceptance. The current
 
 ## What would you do next, with another 12 hours?
 
-Measure the appointment list, calendar feed and dashboard on a larger synthetic dataset. Use those measurements to decide where indexes or query changes would help, then test competing scheduling writes under a larger PostgreSQL workload.
+I would automate the browser checks for booking, role permissions and alerts, then profile the overlap query, appointment search and dashboard with a larger synthetic dataset. The measurements would help decide which indexes or query changes are worth adding.
 
 ## What are you least happy with in this codebase, and why?
 
-The shared overlap check fetches candidate rows whose starts precede the proposed end and compares their end times in Python. It is straightforward to follow and works for the clinic-sized dataset, but the candidate scan can grow for a busy provider.
+The overlap check is the part I am least happy with. It fetches candidate rows whose starts precede the proposed end and compares their end times in Python. The behavior is easy to follow, but the scan can grow as a provider's schedule history grows.
 
 ## Known limitations
 
