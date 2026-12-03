@@ -7,8 +7,7 @@ Hosted acceptance completed on 3 December 2026 using synthetic records.
 - **GitHub repository** [Clinic Appointment Scheduling System](https://github.com/krishna2029/client-appointment-scheduling-), branch `main`.
 - **Live application** [Clinic Scheduler on Render](https://client-schedular.onrender.com)
 
-## Notes for the reviewer
-
+## Notes 
 The hosted demo uses India Standard Time (UTC+05:30). It contains synthetic patients, availability, the main booking states, care-team notes and eight weeks of dashboard outcomes. The seeded alert examples age out when their scheduled times pass. A new requested booking within 24 hours shows the alert workflow.
 
 Render Free can sleep after 15 minutes without traffic. The first visit after sleep can take about a minute. The hosted login was checked over HTTPS. [Render Free hosting](https://render.com/docs/free#spinning-down-on-idle)
