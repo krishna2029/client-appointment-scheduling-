@@ -1,0 +1,54 @@
+<aside class="clinic-sidebar offcanvas-lg offcanvas-start" id="clinic-navigation" tabindex="-1" aria-labelledby="clinic-sidebar-title">
+  <div class="sidebar-header">
+    <a class="clinic-brand" href="{% url 'dashboard:home' %}" id="clinic-sidebar-title">
+      <span class="brand-icon">{% include "ui/icon.html" with name="cross" only %}</span>
+      Clinic Scheduler
+    </a>
+    <button class="sidebar-close btn btn-sm btn-outline-light" type="button" data-bs-dismiss="offcanvas" data-bs-target="#clinic-navigation" aria-label="Close navigation">
+      {% include "ui/icon.html" with name="close" only %}
+    </button>
+  </div>
+  <div class="offcanvas-body">
+    {% with current=request.resolver_match.url_name %}
+      <nav class="sidebar-nav" aria-label="Clinic">
+        <div class="sidebar-group">
+          <p class="sidebar-label">Overview</p>
+          {% if user.role == 'FRONT_DESK' %}
+            {% include "ui/sidebar_link.html" with route="dashboard:front_desk" section="overview" icon="dashboard" label="Dashboard" %}
+          {% else %}
+            {% include "ui/sidebar_link.html" with route="dashboard:provider" section="overview" icon="dashboard" label="Dashboard" %}
+          {% endif %}
+        </div>
+        <div class="sidebar-group">
+          <p class="sidebar-label">Scheduling</p>
+          {% include "ui/sidebar_link.html" with route="scheduling:appointment_list" section="appointments" icon="list" label="Appointments" %}
+          {% include "ui/sidebar_link.html" with route="scheduling:schedule_calendar" icon="calendar" label="Calendar" %}
+          {% include "ui/sidebar_link.html" with route="scheduling:availability_list" section="availability" icon="clock" label="Availability" %}
+          {% if user.role == 'FRONT_DESK' %}
+            {% include "ui/sidebar_link.html" with route="scheduling:bulk_availability" icon="bulk" label="Bulk availability" %}
+            {% include "ui/sidebar_link.html" with route="scheduling:daily_schedule_csv" icon="download" label="Schedule CSV" %}
+          {% endif %}
+        </div>
+        {% if user.role == 'FRONT_DESK' %}
+          <div class="sidebar-group">
+            <p class="sidebar-label">Clinic management</p>
+            {% include "ui/sidebar_link.html" with route="scheduling:patient_list" section="patients" icon="patient" label="Patients" %}
+            {% include "ui/sidebar_link.html" with route="scheduling:provider_list" icon="providers" label="Providers" %}
+          </div>
+          <div class="sidebar-group">
+            <p class="sidebar-label">Notifications</p>
+            {% include "ui/sidebar_link.html" with route="scheduling:appointment_alert_list" icon="bell" label="Unconfirmed alerts" show_count=True %}
+          </div>
+        {% endif %}
+      </nav>
+    {% endwith %}
+    <div class="sidebar-account">
+      {% if user.get_full_name %}<strong>{{ user.get_full_name }}</strong>{% endif %}
+      <p class="mb-2">{{ user.get_role_display }}</p>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+      </form>
+    </div>
+  </div>
+</aside>

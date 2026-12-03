@@ -1,34 +1,34 @@
 {% extends "base.html" %}
 
 {% block title %}Sign in | Clinic Scheduler{% endblock %}
+{% block main_class %}signin-layout{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-9 col-md-7 col-lg-5 col-xl-4">
-    <section class="card shadow-sm">
-      <div class="card-body p-4 p-sm-5">
-        <h1 class="h3 mb-4">Sign in</h1>
-        <form method="post" action="{% url 'accounts:login' %}">
-          {% csrf_token %}
-          {% if next %}
-            <input type="hidden" name="next" value="{{ next }}">
-          {% endif %}
-          {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
-          {% endif %}
-          {% for field in form %}
-            <div class="mb-3">
-              {{ field.label_tag }}
-              {{ field }}
-              {% if field.errors %}
-                <div class="small text-danger mt-1">{{ field.errors }}</div>
-              {% endif %}
-            </div>
-          {% endfor %}
-          <button type="submit" class="btn btn-primary w-100 mt-2">Sign in</button>
-        </form>
-      </div>
-    </section>
+<section class="card signin-card" aria-labelledby="signin-heading">
+  <div class="card-body p-4 p-sm-5">
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <span class="brand-icon">{% include "ui/icon.html" with name="cross" only %}</span>
+      <strong>Clinic Scheduler</strong>
+    </div>
+    <h1 id="signin-heading" class="mb-1">Sign in</h1>
+    <p class="text-body-secondary mb-4">Use your clinic account to view your schedule.</p>
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div class="mb-3">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary w-100 mt-2">Sign in</button>
+    </form>
   </div>
-</div>
+</section>
 {% endblock %}

@@ -10,7 +10,9 @@
         <h1 class="h3 mb-4">{% if patient %}Edit patient{% else %}Add patient{% endif %}</h1>
         <form method="post">
           {% csrf_token %}
-          {{ form.non_field_errors }}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
           {% for field in form %}
             <div class="mb-3">
               {{ field.label_tag }}{% if not field.field.required %} <span class="small text-body-secondary">(optional)</span>{% endif %}

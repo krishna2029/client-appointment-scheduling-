@@ -5,9 +5,11 @@
 {% block content %}
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
   <h1 class="h2 mb-0">{% if archived %}Archived appointments{% else %}Appointments{% endif %}</h1>
-  <a class="btn btn-outline-primary" href="{% url 'scheduling:schedule_calendar' %}">Calendar view</a>
+  <a class="btn btn-outline-primary" href="{% url 'scheduling:schedule_calendar' %}">
+    {% include "ui/icon.html" with name="calendar" only %} Calendar view
+  </a>
 </div>
-<nav class="nav nav-tabs mb-3" aria-label="Appointment lists">
+<nav class="nav clinic-tabs mb-3" aria-label="Appointment lists">
   <a class="nav-link{% if not archived %} active{% endif %}" {% if not archived %}aria-current="page"{% endif %}
      href="{% url 'scheduling:appointment_list' %}">Active</a>
   <a class="nav-link{% if archived %} active{% endif %}" {% if archived %}aria-current="page"{% endif %}
@@ -20,7 +22,7 @@
   {% endif %}
   <div class="row g-3">
     {% for field in filter_form.visible_fields %}
-      <div class="col-12 col-sm-6 col-lg-4">
+      <div class="{% if field.name == 'q' %}col-12 col-sm-6{% else %}col-6{% endif %} col-lg-4">
         <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
         {% if field.errors %}<div class="small text-danger mt-1">{{ field.errors }}</div>{% endif %}
@@ -33,21 +35,28 @@
   </div>
 </form>
 {% if not filter_form.errors %}
-  <p class="mb-2">{{ page_obj.paginator.count }} matching appointment{{ page_obj.paginator.count|pluralize }}</p>
+  <p class="mb-2 small text-body-secondary">{{ page_obj.paginator.count }} matching appointment{{ page_obj.paginator.count|pluralize }}</p>
 {% endif %}
-<div class="table-responsive bg-white border rounded-3">
-  <table class="table align-middle mb-0">
-    <thead><tr><th scope="col">Start</th><th scope="col">Patient</th><th scope="col">Provider</th><th scope="col">Status</th></tr></thead>
+<div class="table-responsive table-panel">
+  <table class="table table-hover clinic-table appointment-table align-middle mb-0" role="table" aria-label="Appointments">
+    <thead><tr role="row"><th scope="col">Start</th><th scope="col">Patient</th><th scope="col">Provider</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
     <tbody>
       {% for appointment in appointments %}
-        <tr>
-          <th scope="row"><a href="{% url 'scheduling:appointment_detail' appointment.pk %}">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</a></th>
-          <td>{{ appointment.patient.name }}</td>
-          <td>{{ appointment.provider.get_full_name|default:appointment.provider.email }}</td>
-          <td>{{ appointment.get_status_display }}</td>
+        <tr role="row">
+          <td class="appointment-start">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</td>
+          <th class="appointment-patient" scope="row">{{ appointment.patient.name }}</th>
+          <td class="appointment-provider">{{ appointment.provider.get_full_name|default:appointment.provider.email }}</td>
+          <td class="appointment-status">
+            {% include "ui/status_badge.html" with label=appointment.get_status_display only %}
+            {% if appointment.is_archived %}{% include "ui/status_badge.html" with label="Archived" only %}{% endif %}
+          </td>
+          <td class="appointment-open text-end">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'scheduling:appointment_detail' appointment.pk %}"
+               aria-label="View appointment for {{ appointment.patient.name }}">View</a>
+          </td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">
+        <tr><td class="empty-state" colspan="5">
           {% if filter_form.errors %}Correct the filters to see appointments.
           {% elif has_filters %}No appointments match your filters.
           {% elif archived %}No archived appointments.
@@ -58,11 +67,11 @@
   </table>
 </div>
 {% if page_obj.has_other_pages %}
-  <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Appointment pages">
+  <nav class="d-flex flex-wrap align-items-center justify-content-end gap-3 mt-3" aria-label="Appointment pages">
     {% if page_obj.has_previous %}
       <a class="btn btn-outline-primary btn-sm" rel="prev" href="{% querystring query_params page=page_obj.previous_page_number %}">Previous</a>
     {% endif %}
-    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <span class="small text-body-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
       <a class="btn btn-outline-primary btn-sm" rel="next" href="{% querystring query_params page=page_obj.next_page_number %}">Next</a>
     {% endif %}

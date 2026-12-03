@@ -24,27 +24,16 @@
       </select>
     </div>
   </div>
-  <ul class="list-unstyled small d-flex flex-wrap gap-3 mb-3" aria-label="Event colours">
-    {% for status, color in legend %}<li><span class="badge" style="background-color: {{ color }};">{{ status }}</span></li>{% endfor %}
+  <ul class="list-unstyled d-flex flex-wrap gap-2 mb-3" aria-label="Appointment status legend">
+    {% for status, color in legend %}
+      <li data-event-color="{{ color }}" data-event-status="{{ status|slugify }}">
+        {% include "ui/status_badge.html" with label=status only %}
+      </li>
+    {% endfor %}
   </ul>
   <p id="calendar-message" class="text-body-secondary mb-2" role="status">The calendar needs JavaScript. The appointment and availability tables are also available.</p>
   <div id="schedule-calendar" data-events-url="{% url 'scheduling:schedule_calendar_events' %}" data-timezone="{{ clinic_timezone }}"></div>
 </div>
-<style>
-  #schedule-calendar {
-    --fc-button-bg-color: #1d4ed8;
-    --fc-button-border-color: #1d4ed8;
-    --fc-button-hover-bg-color: #1e40af;
-    --fc-button-hover-border-color: #1e40af;
-    --fc-button-active-bg-color: #1e3a8a;
-    --fc-button-active-border-color: #1e3a8a;
-  }
-  @media (max-width: 767.98px) {
-    #schedule-calendar .fc-toolbar { flex-wrap: wrap; gap: .75rem; }
-    #schedule-calendar .fc-toolbar-title { font-size: 1.25rem; }
-    #schedule-calendar .fc-button { padding: .3rem .5rem; }
-  }
-</style>
 {% endblock %}
 
 {% block scripts %}

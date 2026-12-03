@@ -3,35 +3,43 @@
 {% block title %}Availability results | Clinic Scheduler{% endblock %}
 
 {% block content %}
-<h1 class="h3">Availability results</h1>
-<p>{{ provider.get_full_name|default:provider.email }}</p>
-<dl class="row">
-  <dt class="col-sm-3">Candidate slots</dt><dd class="col-sm-9">{{ candidate_count }}</dd>
-  <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ created|length }}</dd>
-  <dt class="col-sm-3">Skipped</dt><dd class="col-sm-9">{{ skipped|length }}</dd>
+<h1 class="h3 mb-1">Availability results</h1>
+<p class="text-body-secondary">{{ provider.get_full_name|default:provider.email }}</p>
+<dl class="row row-cols-3 g-2 mb-4">
+  <div class="col"><div class="card card-body result-stat"><dt>Candidate slots</dt><dd>{{ candidate_count }}</dd></div></div>
+  <div class="col"><div class="card card-body result-stat result-created"><dt>Created</dt><dd>{{ created|length }}</dd></div></div>
+  <div class="col"><div class="card card-body result-stat result-skipped"><dt>Skipped</dt><dd>{{ skipped|length }}</dd></div></div>
 </dl>
-<h2 class="h5">Created slots</h2>
-<ul class="list-group mb-4">
-  {% for slot in created %}
-    <li class="list-group-item">
-      <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"Y-m-d H:i T" }}</a>
-      · {{ slot.duration_minutes }} min
-    </li>
-  {% empty %}
-    <li class="list-group-item">No slots were created.</li>
-  {% endfor %}
-</ul>
-<h2 class="h5">Skipped slots</h2>
-<ul class="list-group mb-4">
-  {% for starts_at, reason in skipped %}
-    <li class="list-group-item">
-      <strong>{{ starts_at|date:"Y-m-d H:i T" }}</strong> · {{ provider.get_full_name|default:provider.email }}
-      <div>{{ reason }}</div>
-    </li>
-  {% empty %}
-    <li class="list-group-item">No slots were skipped.</li>
-  {% endfor %}
-</ul>
-<a class="btn btn-primary" href="{% url 'scheduling:availability_list' %}">View availability</a>
-<a class="btn btn-outline-secondary" href="{% url 'scheduling:bulk_availability' %}">Generate another batch</a>
+<div class="row g-3 mb-4">
+  <section class="col-md-6">
+    <h2 class="h5">Created slots</h2>
+    <ul class="list-group">
+      {% for slot in created %}
+        <li class="list-group-item">
+          <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"Y-m-d H:i T" }}</a>
+          · {{ slot.duration_minutes }} min
+        </li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary">No slots were created.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="col-md-6">
+    <h2 class="h5">Skipped slots</h2>
+    <ul class="list-group">
+      {% for starts_at, reason in skipped %}
+        <li class="list-group-item">
+          <strong>{{ starts_at|date:"Y-m-d H:i T" }}</strong> · {{ provider.get_full_name|default:provider.email }}
+          <div class="small text-body-secondary mt-1">{{ reason }}</div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary">No slots were skipped.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{% url 'scheduling:availability_list' %}">View availability</a>
+  <a class="btn btn-outline-secondary" href="{% url 'scheduling:bulk_availability' %}">Generate another batch</a>
+</div>
 {% endblock %}

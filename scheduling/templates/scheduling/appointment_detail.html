@@ -6,23 +6,34 @@
 <a class="d-inline-block mb-3" href="{% url 'scheduling:appointment_list' %}{% if appointment.is_archived %}?archived=1{% endif %}">Back to appointments</a>
 <section class="card mb-3">
   <div class="card-body p-4">
-    <h1 class="h2 mb-4">Appointment</h1>
-    <dl class="row mb-0">
-      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ appointment.patient.name }}</dd>
-      <dt class="col-sm-3">Provider</dt><dd class="col-sm-9">{{ appointment.provider.get_full_name|default:appointment.provider.email }}</dd>
-      <dt class="col-sm-3">Start</dt><dd class="col-sm-9">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</dd>
-      <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ appointment.duration_minutes }} min</dd>
-      <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ appointment.get_status_display }}{% if appointment.is_archived %} · Archived{% endif %}</dd>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <h1 class="mb-0">Appointment</h1>
+      <div class="d-flex flex-wrap gap-1" aria-label="Appointment status">
+        {% include "ui/status_badge.html" with label=appointment.get_status_display only %}
+        {% if appointment.is_archived %}{% include "ui/status_badge.html" with label="Archived" only %}{% endif %}
+      </div>
+    </div>
+    <dl class="detail-data">
+      <div>
+        <dt>Patient</dt>
+        <dd>
+          {% if at_front_desk %}<a href="{% url 'scheduling:patient_detail' appointment.patient_id %}">{{ appointment.patient.name }}</a>
+          {% else %}{{ appointment.patient.name }}{% endif %}
+        </dd>
+      </div>
+      <div><dt>Scheduling provider</dt><dd>{{ appointment.provider.get_full_name|default:appointment.provider.email }}</dd></div>
+      <div><dt>Start</dt><dd>{{ appointment.starts_at|date:"Y-m-d H:i T" }}</dd></div>
+      <div><dt>Duration</dt><dd>{{ appointment.duration_minutes }} min</dd></div>
       {% if appointment.cancellation_reason %}
-        <dt class="col-sm-3">Cancellation reason</dt><dd class="col-sm-9 text-break">{{ appointment.cancellation_reason }}</dd>
+        <div class="detail-wide"><dt>Cancellation reason</dt><dd>{{ appointment.cancellation_reason }}</dd></div>
       {% endif %}
     </dl>
     {% if status_actions or at_front_desk %}
-      <div class="d-flex flex-wrap gap-2 mt-3">
+      <div class="detail-actions d-flex flex-wrap gap-2">
         {% for status, label in status_actions %}
           <form method="post" action="{% url 'scheduling:appointment_status' appointment.pk %}">
             {% csrf_token %}
-            <button class="btn btn-primary" type="submit" name="status" value="{{ status }}">{{ label }}</button>
+            <button class="btn {% if status == 'NO_SHOW' %}btn-outline-danger{% else %}btn-primary{% endif %}" type="submit" name="status" value="{{ status }}">{{ label }}</button>
           </form>
         {% endfor %}
         {% if at_front_desk %}
@@ -40,31 +51,34 @@
     {% endif %}
   </div>
 </section>
-{% if reassign_form %}
-  <section class="card mb-3">
-    <div class="card-body p-4">
-      <h2 class="h5">Reassign appointment</h2>
-      <form method="post" action="{% url 'scheduling:appointment_reassign' appointment.pk %}">
-        {% csrf_token %}
-        {{ reassign_form.provider.label_tag }}
-        {{ reassign_form.provider }}
-        <button class="btn btn-outline-primary mt-3" type="submit">Reassign</button>
-      </form>
+{% if reassign_form or can_cancel %}
+  <details class="card card-body mb-3">
+    <summary class="fw-semibold">Reassign or cancel appointment</summary>
+    <div class="row g-4 mt-0">
+      {% if reassign_form %}
+        <section class="col-md-6">
+          <h2 class="h5">Reassign appointment</h2>
+          <form method="post" action="{% url 'scheduling:appointment_reassign' appointment.pk %}">
+            {% csrf_token %}
+            {{ reassign_form.provider.label_tag }}
+            {{ reassign_form.provider }}
+            <button class="btn btn-outline-primary mt-3" type="submit">Reassign</button>
+          </form>
+        </section>
+      {% endif %}
+      {% if can_cancel %}
+        <section class="col-md-6">
+          <h2 class="h5">Cancel appointment</h2>
+          <form method="post" action="{% url 'scheduling:appointment_status' appointment.pk %}">
+            {% csrf_token %}
+            <label for="cancellation-reason" class="form-label">Cancellation reason</label>
+            <textarea id="cancellation-reason" name="cancellation_reason" class="form-control" rows="2" required></textarea>
+            <button class="btn btn-outline-danger mt-3" type="submit" name="status" value="CANCELLED">Cancel appointment</button>
+          </form>
+        </section>
+      {% endif %}
     </div>
-  </section>
-{% endif %}
-{% if can_cancel %}
-  <section class="card mb-3">
-    <div class="card-body p-4">
-      <h2 class="h5">Cancel appointment</h2>
-      <form method="post" action="{% url 'scheduling:appointment_status' appointment.pk %}">
-        {% csrf_token %}
-        <label for="cancellation-reason" class="form-label">Cancellation reason</label>
-        <textarea id="cancellation-reason" name="cancellation_reason" class="form-control" rows="3" required></textarea>
-        <button class="btn btn-outline-danger mt-3" type="submit" name="status" value="CANCELLED">Cancel appointment</button>
-      </form>
-    </div>
-  </section>
+  </details>
 {% endif %}
 <section class="card mb-3">
   <div class="card-body p-4">
@@ -76,7 +90,7 @@
           {% if at_front_desk %}
             <form method="post" action="{% url 'scheduling:supporting_provider_remove' appointment.pk assignment.provider_id %}">
               {% csrf_token %}
-              <button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button>
+              <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
             </form>
           {% endif %}
         </li>
@@ -85,7 +99,7 @@
       {% endfor %}
     </ul>
     {% if supporting_form %}
-      <form method="post" action="{% url 'scheduling:supporting_provider_add' appointment.pk %}">
+      <form class="form-panel" method="post" action="{% url 'scheduling:supporting_provider_add' appointment.pk %}">
         {% csrf_token %}
         {{ supporting_form.provider.label_tag }}
         {{ supporting_form.provider }}

@@ -6,16 +6,32 @@
 
     const provider = document.getElementById('calendar-provider');
     const message = document.getElementById('calendar-message');
+    const compact = window.matchMedia('(max-width: 767.98px)').matches;
+    const statuses = new Map([...document.querySelectorAll('[data-event-color]')]
+        .map(item => [item.dataset.eventColor, item.dataset.eventStatus]));
     const calendar = new window.FullCalendar.Calendar(container, {
         timeZone,
         firstDay: 1,
-        initialView: window.matchMedia('(max-width: 767.98px)').matches ? 'timeGridDay' : 'timeGridWeek',
+        initialView: compact ? 'timeGridDay' : 'timeGridWeek',
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
         editable: false,
         selectable: false,
         allDaySlot: false,
-        height: 'auto',
+        height: compact ? 540 : 640,
         eventDisplay: 'block',
+        eventMinHeight: 22,
+        slotEventOverlap: false,
+        views: {
+            timeGridDay: { displayEventTime: !compact },
+            timeGridWeek: { displayEventEnd: false },
+        },
+        eventClassNames({ event }) {
+            const status = statuses.get(event.backgroundColor);
+            return status ? ['clinic-event', `status--${status}`] : [];
+        },
+        eventDidMount({ el, event }) {
+            el.title = event.title;
+        },
         events: {
             url: container.dataset.eventsUrl,
             extraParams: () => provider.value ? { provider: provider.value } : {},

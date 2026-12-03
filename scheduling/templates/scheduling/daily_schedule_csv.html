@@ -3,7 +3,7 @@
 {% block title %}Schedule CSV | Clinic Scheduler{% endblock %}
 
 {% block content %}
-<section class="card" style="max-width: 42rem;">
+<section class="card form-panel">
   <div class="card-body p-4">
     <h1 class="h3">Download daily schedule</h1>
     <form method="get" action="{% url 'scheduling:daily_schedule_csv' %}">

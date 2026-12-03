@@ -3,7 +3,7 @@
 {% block title %}Book patient | Clinic Scheduler{% endblock %}
 
 {% block content %}
-<section class="card" style="max-width: 42rem;">
+<section class="card form-panel">
   <div class="card-body p-4">
     <h1 class="h3">Book patient</h1>
     <p class="text-body-secondary">{{ slot.provider.get_full_name|default:slot.provider.email }} · {{ slot.starts_at|date:"Y-m-d H:i T" }} · {{ slot.duration_minutes }} min</p>

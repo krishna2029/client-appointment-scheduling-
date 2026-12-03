@@ -136,3 +136,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** to build demo appointments with the existing slot, booking, status, care-team and note services. The third reserved provider account is created in the same transaction and marks the schedule as initialized.
 - **Considered** recreating a rolling demo schedule every time the service starts and copying historical event records directly.
 - **Why** Reruns preserve credentials and reviewer edits, and the audit events record operations that actually occurred. The dates in older demo appointments describe when visits were scheduled. Event times describe when the seed committed those actions. Time-sensitive alerts age out normally.
+
+## Decision 23
+
+- **Chose** a shared stylesheet, small Django template partials and Bootstrap's responsive offcanvas for clinic navigation.
+- **Considered** building a separate mobile navigation component and maintaining page-specific styles.
+- **Why** One set of styles applies to both roles, and Bootstrap handles mobile opening, closing and keyboard focus. Appointment labels stay visible alongside their colors, including in the calendar and when a record is archived. The existing page requests, form submissions and permissions still drive the workflows.

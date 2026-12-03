@@ -11,19 +11,24 @@
 {% endif %}
 <section class="card">
   <div class="card-body p-4">
-    <h1 class="h2 mb-4">Availability slot</h1>
-    <dl class="row mb-3">
-      <dt class="col-sm-3">Provider</dt><dd class="col-sm-9">{{ slot.provider.get_full_name|default:slot.provider.email }}</dd>
-      <dt class="col-sm-3">Start</dt><dd class="col-sm-9">{{ slot.starts_at|date:"Y-m-d H:i:s T" }}</dd>
-      <dt class="col-sm-3">End</dt><dd class="col-sm-9">{{ slot.ends_at|date:"Y-m-d H:i:s T" }}</dd>
-      <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ slot.duration_minutes }} min</dd>
-      <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{% if slot.is_archived %}Archived{% else %}Available{% endif %}</dd>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+      <h1 class="mb-0">Availability slot</h1>
+      <div class="d-flex flex-wrap gap-1" aria-label="Slot status">
+        {% include "ui/status_badge.html" with label="Available" only %}
+        {% if slot.is_archived %}{% include "ui/status_badge.html" with label="Archived" only %}{% endif %}
+      </div>
+    </div>
+    <dl class="detail-data">
+      <div><dt>Provider</dt><dd>{{ slot.provider.get_full_name|default:slot.provider.email }}</dd></div>
+      <div><dt>Duration</dt><dd>{{ slot.duration_minutes }} min</dd></div>
+      <div><dt>Start</dt><dd>{{ slot.starts_at|date:"Y-m-d H:i:s T" }}</dd></div>
+      <div><dt>End</dt><dd>{{ slot.ends_at|date:"Y-m-d H:i:s T" }}</dd></div>
     </dl>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'scheduling:availability_edit' slot.pk %}">Edit slot</a>
+    <div class="detail-actions d-flex flex-wrap gap-2">
       {% if user.role == 'FRONT_DESK' and not slot.is_archived %}
         <a class="btn btn-primary" href="{% url 'scheduling:appointment_book' slot.pk %}">Book patient</a>
       {% endif %}
+      <a class="btn {% if user.role == 'PROVIDER' and not slot.is_archived %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'scheduling:availability_edit' slot.pk %}">Edit slot</a>
       {% if slot.is_archived %}
         <form method="post" action="{% url 'scheduling:availability_restore' slot.pk %}">
           {% csrf_token %}<button class="btn btn-primary" type="submit">Restore slot</button>

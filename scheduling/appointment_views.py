@@ -88,13 +88,16 @@ def appointment_detail(request, pk):
     appointment = get_object_or_404(appointments, pk=pk)
     actions = available_status_actions(appointment, request.user)
     at_front_desk = request.user.role == User.Role.FRONT_DESK
+    reassign_form = None
+    if at_front_desk and can_reassign(appointment):
+        reassign_form = ReassignmentForm(appointment=appointment, auto_id='reassign_%s')
     return render(request, 'scheduling/appointment_detail.html', {
         'appointment': appointment,
         'status_actions': [(status, ACTION_LABELS[status]) for status in actions if status in ACTION_LABELS],
         'can_cancel': Status.CANCELLED in actions,
         'at_front_desk': at_front_desk,
-        'reassign_form': ReassignmentForm(appointment=appointment) if at_front_desk and can_reassign(appointment) else None,
-        'supporting_form': SupportingProviderForm(appointment=appointment) if at_front_desk else None,
+        'reassign_form': reassign_form,
+        'supporting_form': SupportingProviderForm(appointment=appointment, auto_id='support_%s') if at_front_desk else None,
         'can_write_notes': can_write_visit_notes(request.user, appointment),
         'timeline': appointment_timeline(appointment),
     })

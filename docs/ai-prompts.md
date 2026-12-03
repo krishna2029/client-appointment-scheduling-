@@ -1104,3 +1104,274 @@ The developer supplied the public URL, disposable reviewer logins and the confir
 ### What you corrected
 
 The first live pagination assertion followed a query-only link relative to the browser harness's login page. The corrected check resolved the link against the appointment-list response URL, followed page two and verified that sorting persisted. The scheduling application needed no change for this.
+
+## Refine the clinic interface
+
+### Prompt
+
+> Act as a practical frontend developer with good UI/UX design skills.
+>
+> We have completed a Clinic Appointment Scheduling System using Django, Django Templates, Bootstrap 5, Chart.js and FullCalendar.js. The application is functional and has already been deployed. However, the current frontend looks basic, lacks visual hierarchy and is difficult to navigate and understand.
+>
+> Your task is to improve the existing frontend while preserving all functionality.
+>
+> Read AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md and inspect the existing templates, static files and application routes before making changes.
+>
+> ## 1. Design objective
+>
+> Create a clean, intuitive and moderately polished healthcare administration interface.
+>
+> The application should look like a thoughtfully designed student/developer project completed within a 12-hour development budget, rather than an expensive commercial SaaS product.
+>
+> Prioritize clarity, consistency and usability over decorative design.
+>
+> Do not overengineer the frontend.
+>
+> ## 2. Colour theme
+>
+> Use white and shades of blue as the primary theme.
+>
+> Suggested colour palette:
+>
+> - Sidebar: #1E3A5F
+> - Primary buttons and links: #2563EB
+> - Button hover: #1D4ED8
+> - Page background: #F1F5F9
+> - Cards and forms: #FFFFFF
+> - Selected navigation background: light blue or a lighter shade of navy
+> - Primary text: #1E293B
+> - Secondary text: #64748B
+> - Borders: #E2E8F0
+>
+> Maintain sufficient text contrast and readability.
+>
+> Avoid excessive gradients, glassmorphism, neon colours and decorative backgrounds.
+>
+> ## 3. Typography
+>
+> Create a consistent visual hierarchy using typography.
+>
+> - Use Inter or a similar clean sans-serif font for headings.
+> - Use system sans-serif fonts or Open Sans for body text.
+> - Use at most two font families.
+> - Page headings: 26–28px, semibold.
+> - Section headings: 18–20px, medium or semibold.
+> - Body text: 14–15px.
+> - Secondary information: 12–13px.
+> - Dashboard KPI values: 28–32px, bold.
+> - Use appropriate font weights to distinguish important information from supporting information.
+>
+> Avoid making every heading large or bold.
+>
+> Provide system font fallbacks.
+>
+> ## 4. Navigation and sidebar
+>
+> Improve the existing navigation structure.
+>
+> Create a simple left sidebar containing role-appropriate navigation links.
+>
+> Group related functionality logically:
+>
+> Overview:
+> - Dashboard
+>
+> Scheduling:
+> - Appointments
+> - Calendar
+> - Availability
+> - Bulk Availability
+>
+> Clinic Management:
+> - Patients
+> - Providers
+>
+> Notifications:
+> - Unconfirmed Alerts with existing alert count
+>
+> Only display navigation links that the logged-in role is authorized to use.
+>
+> Clearly highlight the currently active page.
+>
+> Use simple, consistent icons where helpful, preferably through existing assets or lightweight SVG icons.
+>
+> Display the logged-in user's name, role and logout action in an appropriate location.
+>
+> Ensure the sidebar works on mobile devices using a simple collapsible navigation or Bootstrap offcanvas component.
+>
+> Do not add unnecessary navigation levels.
+>
+> ## 5. Layout and components
+>
+> - Use slightly rounded corners, approximately 6–8px for buttons and inputs, and 8–10px for cards.
+> - Use consistent padding and spacing.
+> - Add subtle borders and minimal shadows to cards.
+> - Maintain sufficient whitespace without wasting screen space.
+> - Use consistent primary, secondary and destructive buttons.
+> - Make primary actions easy to identify.
+> - Use concise page headings and descriptions where helpful.
+> - Improve empty states, success messages and validation errors.
+> - Keep destructive actions visually distinct.
+> - Ensure forms have clear labels and properly aligned inputs.
+>
+> ## 6. Appointment status styling
+>
+> Create reusable status badge styles throughout the application.
+>
+> Use these colour combinations:
+>
+> - AVAILABLE: light mint background with teal text.
+> - REQUESTED: light amber background with dark amber text.
+> - CONFIRMED: light blue background with dark blue text.
+> - CHECKED_IN: light purple background with purple text.
+> - COMPLETED: light green background with dark green text.
+> - CANCELLED: light red background with dark red text.
+> - NO_SHOW: light orange background with dark orange text.
+> - ARCHIVED: light grey background with grey text.
+>
+> Archived is a separate record attribute, not an appointment lifecycle status. Preserve the actual status when displaying an archived record.
+>
+> Use the same status colour mapping in tables, appointment details, dashboard charts and calendar events.
+>
+> Always display readable status text instead of relying entirely on colour.
+>
+> ## 7. Improve individual pages
+>
+> ### Login page
+>
+> - Create a clean, centered login card.
+> - Add the application name and a short description.
+> - Improve email and password input styling.
+> - Use a prominent blue login button.
+> - Keep error messages clear.
+> - Avoid unnecessary illustrations or decorative elements.
+>
+> ### Dashboard
+>
+> - Improve the four KPI cards.
+> - Use simple icons and prominent metric values.
+> - Arrange the charts logically.
+> - Improve chart labels, legends and spacing.
+> - Avoid oversized charts.
+> - Make important information visible without excessive scrolling.
+> - Preserve the existing metric calculations and role scoping.
+>
+> ### Appointment list
+>
+> - Clearly separate page heading, search controls and appointment table.
+> - Arrange filters in a compact, understandable layout.
+> - Improve table headers, row spacing and hover states.
+> - Use consistent status badges.
+> - Make appointment detail actions easy to find.
+> - Improve pagination and total-result count.
+> - Keep Active and Archived tabs visually distinct.
+>
+> ### Appointment detail page
+>
+> Organize the existing content into understandable sections:
+>
+> - Appointment information.
+> - Patient and provider details.
+> - Available appointment actions.
+> - Supporting providers.
+> - Visit notes.
+> - Activity timeline.
+>
+> Give important status actions clear visual priority.
+>
+> Do not display every action as an equally prominent button.
+>
+> Improve the timeline using a subtle vertical line, timestamps and clearly separated events.
+>
+> ### Calendar
+>
+> - Improve FullCalendar toolbar and button styling.
+> - Apply consistent appointment status colours.
+> - Display a small status legend.
+> - Improve event readability.
+> - Maintain existing date navigation, provider filtering and event detail links.
+>
+> ### Patient and provider pages
+>
+> - Improve table consistency.
+> - Make create, edit and view actions easy to find.
+> - Improve patient forms and validation messages.
+>
+> ### Availability and bulk generation
+>
+> - Group related form fields logically.
+> - Make date, time, duration and weekday selections easy to understand.
+> - Clearly distinguish created and skipped slots.
+> - Highlight collision reasons without overwhelming the user.
+>
+> ### Alerts
+>
+> - Clearly distinguish normal 24-hour alerts from urgent one-hour alerts.
+> - Make appointment detail and dismissal actions easy to identify.
+> - Preserve existing alert eligibility and dismissal logic.
+>
+> ## 8. Implementation constraints
+>
+> - Continue using Django Templates, Bootstrap 5, Chart.js and FullCalendar.js.
+> - Reuse existing templates and components wherever possible.
+> - Create a shared custom CSS file for theme colours, typography, spacing, components and status badges.
+> - Prefer CSS variables for reusable design values.
+> - Avoid repeating large amounts of inline CSS.
+> - Do not install React, Tailwind CSS or another frontend framework.
+> - Do not introduce unnecessary dependencies.
+> - Do not add new database models or migrations.
+> - Do not change business logic, permissions, appointment transitions, dashboard calculations or alert behaviour.
+> - Preserve form field names, URL names, CSRF tokens, JavaScript hooks and existing functionality.
+> - Do not expose unauthorized actions or patient information.
+> - Do not add optional application features.
+>
+> ## 9. Keep the design realistic
+>
+> The frontend should feel like a simple, carefully designed internal clinic management tool.
+>
+> Avoid:
+>
+> - Excessive animations.
+> - Fancy transitions.
+> - Large decorative illustrations.
+> - Complicated custom components.
+> - Excessive rounded pill-shaped elements.
+> - Overly sophisticated dashboards.
+> - Unnecessary charts or statistics.
+> - Generic AI-generated marketing text.
+> - Decorative elements that serve no functional purpose.
+>
+> A consistent, usable interface is more important than an impressive-looking interface.
+>
+> Timebox the redesign to approximately 30–45 minutes of implementation effort. If the scope becomes too large, prioritize navigation, shared styling, dashboard and appointment pages.
+>
+> ## 10. Verification
+>
+> After implementation:
+>
+> - Run the complete automated test suite.
+> - Run Django system checks and migration consistency checks.
+> - Verify static file collection and production static asset compatibility.
+> - Inspect the application using synthetic local data.
+> - Use headless Chrome or browser testing to check both desktop (1280px) and mobile (390px) layouts.
+> - Verify both front-desk and provider interfaces.
+> - Check for horizontal overflow, overlapping text, broken buttons and unreadable calendar events.
+> - Confirm login, logout, forms, status actions and alerts still work.
+>
+> Capture before-and-after screenshots if browser tools are available.
+>
+> Update PROGRESS.md and the relevant project documentation with actual changes, prompts, testing results and implementation time.
+>
+> Do not claim that the redesign was completed without AI assistance. Preserve the assignment's AI usage documentation.
+>
+> Do not commit or push automatically. Allow me to review the improved interface first.
+>
+> Keep your final explanation concise.
+
+### What you got
+
+Codex added a shared blue theme and role-specific sidebar, compact dashboard charts and filters, consistent status badges and a clearer timeline. Form fields and actions keep their original request paths. Chrome verified the redesign against separate local synthetic data, and the hosted release stayed on the earlier commit.
+
+### What you corrected
+
+An early sidebar draft fell back to the signed-in user's email when their display name was empty. That added an unrelated address to the provider directory response and failed its existing test. The sidebar now shows the user's name when present and always shows their clinic role. The first browser pass also showed long time ranges crowding events in the weekly calendar. The weekly view now displays start times and gives status text more room while preserving full event titles and detail links.

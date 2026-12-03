@@ -1,0 +1,10 @@
+{% url route as target %}
+<a class="sidebar-link" href="{{ target }}"
+   {% if request.path == target %}aria-current="page"
+   {% elif section == 'overview' and request.resolver_match.namespace == 'dashboard' %}aria-current="page"
+   {% elif section == 'appointments' and request.path|slice:":14" == '/appointments/' and current|slice:":17" != 'appointment_alert' and current != 'daily_schedule_csv' %}aria-current="page"
+   {% elif section == 'availability' and current|slice:":12" == 'availability' or section == 'availability' and current == 'appointment_book' %}aria-current="page"
+   {% elif section == 'patients' and current|slice:":8" == 'patient_' or section == 'patients' and current == 'booking_patient_create' %}aria-current="page"
+   {% endif %}>
+  {% include "ui/icon.html" with name=icon only %}{{ label }}{% if show_count %} <span class="badge text-bg-warning">{{ alert_count }}</span>{% endif %}
+</a>

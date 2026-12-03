@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
@@ -39,8 +40,14 @@ class AppointmentAlertTests(TestCase):
     def visible(self, at, user=None):
         return list(appointment_alerts_for(user or self.desk, now=at).order_by('starts_at', 'pk'))
 
+    @contextmanager
     def alert_clock(self, now):
-        return patch('scheduling.services.timezone', wraps=timezone, **{'now.return_value': now})
+        options = {'now.return_value': now}
+        with (
+            patch('scheduling.services.timezone', wraps=timezone, **options),
+            patch('scheduling.alert_views.timezone', wraps=timezone, **options),
+        ):
+            yield
 
     def test_24_hour_limit_includes_exact_boundary_and_excludes_current_or_past_starts(self):
         limit = self.appointment(timedelta(hours=24))
@@ -94,6 +101,14 @@ class AppointmentAlertTests(TestCase):
             dashboard = self.client.get(reverse('dashboard:front_desk'))
             self.assertContains(dashboard, '<span class="badge text-bg-warning">1</span>', html=True)
             self.assertEqual(self.client.get(self.list_url).context['alert_count'], 1)
+
+    def test_alert_labels_distinguish_the_exact_final_hour(self):
+        self.appointment(timedelta(hours=1))
+        self.appointment(timedelta(hours=1, seconds=1))
+        with self.alert_clock(self.now):
+            response = self.client.get(self.list_url)
+        self.assertContains(response, '<p class="alert-priority mb-1">Final hour</p>', count=1, html=True)
+        self.assertContains(response, '<p class="alert-priority mb-1">Within 24 hours</p>', count=1, html=True)
 
     def test_confirmation_and_cancellation_remove_alerts_and_leave_zero_badge(self):
         confirmed = self.appointment(timedelta(hours=2))

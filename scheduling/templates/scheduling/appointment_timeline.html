@@ -2,9 +2,9 @@
   <div class="card-body p-4">
     <h2 class="h5" id="timeline-heading">Audit timeline</h2>
     {% if timeline %}
-      <ol class="list-group list-group-flush">
+      <ol class="activity-timeline">
         {% for event, detail in timeline %}
-          <li class="list-group-item px-0">
+          <li class="activity-entry">
             <h3 class="h6 mb-1">{{ event.get_event_type_display }}</h3>
             <p class="small text-body-secondary mb-1">
               <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"Y-m-d H:i:s T" }}</time>

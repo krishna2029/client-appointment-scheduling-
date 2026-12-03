@@ -13,6 +13,7 @@ from .recurrence import MAX_GENERATION_SLOTS
 
 
 Status = Appointment.Status
+ALERT_FINAL_HOUR = timedelta(hours=1)
 ACTIVE_BOOKING_STATUSES = (Status.REQUESTED, Status.CONFIRMED, Status.CHECKED_IN)
 REASSIGNABLE_STATUSES = (Status.REQUESTED, Status.CONFIRMED)
 BOOKED_TRANSITIONS = {
@@ -364,15 +365,15 @@ def save_visit_note(*, actor, appointment_id, content, note_id=None):
 def appointment_alerts_for(actor, *, now=None):
     _require_front_desk(actor)
     now = timezone.now() if now is None else now.astimezone(UTC)
-    final_hour = timedelta(hours=1)
     candidates = Appointment.objects.filter(
         status=Status.REQUESTED, starts_at__gt=now, starts_at__lte=now + timedelta(hours=24),
     )
     dismissals = AlertDismissal.objects.filter(appointment_id=OuterRef('pk'), user=actor, dismissed_at__lte=now)
-    final_hour_dismissals = dismissals.filter(dismissed_at__gte=OuterRef('starts_at') - final_hour)
+    final_hour_dismissals = dismissals.filter(dismissed_at__gte=OuterRef('starts_at') - ALERT_FINAL_HOUR)
+    threshold = now + ALERT_FINAL_HOUR
     return candidates.filter(
-        (Q(starts_at__gt=now + final_hour) & ~Exists(dismissals))
-        | (Q(starts_at__lte=now + final_hour) & ~Exists(final_hour_dismissals))
+        (Q(starts_at__gt=threshold) & ~Exists(dismissals))
+        | (Q(starts_at__lte=threshold) & ~Exists(final_hour_dismissals))
     )
 
 

@@ -104,3 +104,9 @@ Locally, the browser loads Django-rendered pages, Django serves the same-origin 
 The deployment sends HTTPS browser requests through Render's reverse proxy to Gunicorn and Django. Django uses PostgreSQL through the Supabase session pooler. WhiteNoise serves the hashed assets generated at build time. The workstation applies migrations and runs the synthetic seed deliberately. The start script checks the database migration state before listening. See the [hosting walkthrough](deployment.md), [release checklist](plan.md) and [current verification status](../SUBMISSION.md).
 
 This release stays within the ten assignment goals. Patient self-service, automated reminders, recurring treatment appointments, waitlists, billing and equipment scheduling remain stretch ideas. Bulk recurrence creates availability only.
+
+## Shared clinic interface
+
+The base template renders a role-specific sidebar with a Bootstrap offcanvas on narrow screens. The sidebar highlights the current section, shows the user's name when present and keeps sign-out as a CSRF-protected form. Views continue to enforce access to pages and records independently of navigation visibility.
+
+Static asset discovery finds `clinic/theme.css` in the scheduling app. It defines the shared palette, table and form styles, and appointment status badges. Chart.js reads the palette for the status chart. FullCalendar uses its existing event color field and legend to apply the matching badge colors. Archived bookings show their stored lifecycle status alongside a separate archive badge. The alert view uses the existing final-hour threshold to label eligible alerts.

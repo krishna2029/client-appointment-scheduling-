@@ -19,13 +19,13 @@ from .services import availability_for, visible_booked_appointments_for
 
 Status = Appointment.Status
 EVENT_COLORS = {
-    Status.AVAILABLE: '#047857',
+    Status.AVAILABLE: '#0f766e',
     Status.REQUESTED: '#92400e',
     Status.CONFIRMED: '#1d4ed8',
-    Status.CHECKED_IN: '#0e7490',
-    Status.COMPLETED: '#5b21b6',
-    Status.NO_SHOW: '#b91c1c',
-    Status.CANCELLED: '#475569',
+    Status.CHECKED_IN: '#6d28d9',
+    Status.COMPLETED: '#166534',
+    Status.NO_SHOW: '#9a3412',
+    Status.CANCELLED: '#b91c1c',
 }
 
 
