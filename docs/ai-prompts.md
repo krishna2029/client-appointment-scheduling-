@@ -1399,3 +1399,13 @@ Codex edited the three existing hosted demo patient records through the front-de
 ### What you corrected
 
 The first test run exposed UTC assumptions in the availability and bulk fixtures. The revised fixtures use IST. The run also exposed a genuine date-range edge case where a slot end could fit in UTC but overflow when displayed in IST. The existing date-range validation now catches both cases.
+
+## Check the assignment submission
+
+### Prompt
+
+> reat the readme.md file and check all the necessary thing we must do are done or not , ensure the repo has the required docs stated in the md file
+
+### What you got and what you corrected
+
+The public repository contained all five required docs and the completed submission file. One of the originally documented provider logins failed on the hosted site. Codex verified the three current synthetic provider logins from the hosted directory and corrected the submission. The clinic's front-desk login, seeded data and IST calendar were also confirmed.

@@ -13,6 +13,8 @@ The seed creates four synthetic accounts, patients, availability, examples of ev
 
 The hosted patient directory was updated and checked on 3 December 2026. The three original synthetic patients now appear as Priya Sharma, Rohan Iyer and Meera Singh.
 
+The hosted clinic schedule uses India Standard Time (UTC+05:30).
+
 Render Free can sleep after 15 minutes without inbound traffic. Render documents a wake-up of about one minute. On 3 December 2026, the first HTTPS probe reached the Django login form in 0.33 seconds with no wake-up screen, so it measured an awake response. [Render Free hosting](https://render.com/docs/free#spinning-down-on-idle)
 
 ## Demo credentials
@@ -20,9 +22,9 @@ Render Free can sleep after 15 minutes without inbound traffic. Render documents
 | Role | Email | Password |
 |------|-------|----------|
 | Front desk | `demo-desk@example.com` | Shared demo password below |
-| Provider | `demo-provider-avery@example.com` | Shared demo password below |
-| Provider | `demo-provider-riley@example.com` | Shared demo password below |
-| Provider | `demo-provider-morgan@example.com` | Shared demo password below |
+| Provider (Ajay Gupta) | `demo-provider-ajay@example.com` | Shared demo password below |
+| Provider (Delip Joshi) | `demo-provider-delip@example.com` | Shared demo password below |
+| Provider (Amit Singh) | `demo-provider-amit@example.com` | Shared demo password below |
 
 Shared disposable password for these synthetic reviewer accounts: `Clint1@001`. All four sign-ins were verified on Render on 3 December 2026.
 
@@ -37,7 +39,7 @@ Shared disposable password for these synthetic reviewer accounts: `Clint1@001`. 
 
 ## Goal checklist
 
-Each goal was exercised on the hosted application. The local SQLite suite passed 119 tests and skipped two PostgreSQL-only tests. The earlier disposable PostgreSQL 18.2 run passed all 121. See the [acceptance record](docs/plan.md#3-december-2026--public-acceptance) for the distinction between hosted checks and automated coverage.
+Each goal was exercised on the hosted application during acceptance. The current local SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. The earlier disposable PostgreSQL 18.2 run passed all 121 tests in that revision. See the [acceptance record](docs/plan.md#3-december-2026--public-acceptance) for the distinction between hosted checks and automated coverage.
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
