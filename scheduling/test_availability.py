@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
@@ -13,7 +14,7 @@ from .services import save_availability
 
 
 class AvailabilityTests(TestCase):
-    start = datetime(2030, 6, 12, 10, tzinfo=UTC)
+    start = datetime(2030, 6, 12, 10, tzinfo=ZoneInfo('Asia/Kolkata'))
 
     @classmethod
     def setUpTestData(cls):
@@ -42,12 +43,14 @@ class AvailabilityTests(TestCase):
         self.assertIsNone(slot.patient)
         self.assertFalse(slot.is_archived)
         self.assertEqual(slot.starts_at, self.start)
+        self.assertEqual(slot.starts_at, datetime(2030, 6, 12, 4, 30, tzinfo=UTC))
         self.assertEqual(slot.ends_at, self.start + timedelta(minutes=30))
+        self.assertContains(self.client.get(response.url), '12 Jun 2030, 10:00:00 IST')
 
     def test_provider_can_create_slot_without_supplying_provider_id(self):
         self.client.force_login(self.provider)
         response = self.client.post(reverse('scheduling:availability_create'), {
-            'starts_at': '2030-06-12T15:30+05:30', 'duration_minutes': 30,
+            'starts_at': '2030-06-12T10:00+05:30', 'duration_minutes': 30,
         })
         slot = Appointment.objects.get()
         self.assertRedirects(response, reverse('scheduling:availability_detail', args=[slot.pk]))

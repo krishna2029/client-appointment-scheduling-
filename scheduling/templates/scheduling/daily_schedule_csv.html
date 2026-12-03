@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load tz %}
 
 {% block title %}Schedule CSV | Clinic Scheduler{% endblock %}
 
@@ -6,6 +7,8 @@
 <section class="card form-panel">
   <div class="card-body p-4">
     <h1 class="h3">Download daily schedule</h1>
+    {% get_current_timezone as clinic_timezone %}
+    <p class="text-body-secondary">The export uses {% include "ui/timezone_label.html" with zone=clinic_timezone only %}.</p>
     <form method="get" action="{% url 'scheduling:daily_schedule_csv' %}">
       {% for field in form %}
         <div class="mb-3">

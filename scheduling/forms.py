@@ -46,7 +46,8 @@ class AvailabilityForm(forms.Form):
                 starts_at=slot.starts_at,
                 duration_minutes=slot.duration_minutes,
             )
-        self.fields['starts_at'].label = f'Start ({timezone.get_current_timezone_name()})'
+        zone = timezone.get_current_timezone_name()
+        self.fields['starts_at'].label = f'Start ({"IST" if zone == "Asia/Kolkata" else zone})'
         providers = User.objects.filter(role=User.Role.PROVIDER).order_by('email')
         if actor.role == User.Role.PROVIDER:
             providers = providers.filter(pk=actor.pk)

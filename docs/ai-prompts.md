@@ -1385,3 +1385,17 @@ An early sidebar draft fell back to the signed-in user's email when their displa
 ### What you got
 
 Codex treated “demo date” as “demo data,” localized three providers and three patients, and verified that the seed updates earlier synthetic records in place. The frontend refinement and demo seed update are tracked as separate commits. The hosted reviewer handoff stays tied to the accounts verified there.
+
+## Update the hosted patients and display IST
+
+### Prompt
+
+> still the demo patients name are not indian , change the database to proper indian name, change the date time formate to IST
+
+### What you got
+
+Codex edited the three existing hosted demo patient records through the front-desk interface and verified their updated names, emails and original IDs. The app now uses Asia/Kolkata for clinic dates and 24-hour display while preserving stored UTC instants.
+
+### What you corrected
+
+The first test run exposed UTC assumptions in the availability and bulk fixtures. The revised fixtures use IST. The run also exposed a genuine date-range edge case where a slot end could fit in UTC but overflow when displayed in IST. The existing date-range validation now catches both cases.

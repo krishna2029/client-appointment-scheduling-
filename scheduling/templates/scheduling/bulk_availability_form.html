@@ -8,7 +8,7 @@
 <section class="card form-panel">
   <div class="card-body p-4">
     <h1 class="h3">Generate availability</h1>
-    <p class="text-body-secondary">Generate up to {{ max_slots }} complete slots over {{ max_days }} days. Times use the clinic timezone ({{ clinic_timezone }}).</p>
+    <p class="text-body-secondary">Generate up to {{ max_slots }} complete slots over {{ max_days }} days. Times use {% include "ui/timezone_label.html" with zone=clinic_timezone only %}.</p>
     <form method="post">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}

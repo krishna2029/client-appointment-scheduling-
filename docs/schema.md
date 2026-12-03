@@ -61,6 +61,8 @@ The patient list uses a case-insensitive substring query over name and phone. At
 
 One provider and one patient can each be referenced by many appointments. Django protects those referenced rows from deletion. Database checks require a positive duration, a known status, and an empty patient field for `AVAILABLE` or a patient for any booked status. The service checks that the scheduling account has the provider role and that active ranges are free. Start times are stored as UTC instants, and end times are derived from start plus elapsed minutes.
 
+India Standard Time is applied at the clinic's input, reporting and display boundaries. Existing UTC timestamps and indexes continue to serve booking and overlap checks.
+
 The `(provider_id, starts_at)` index narrows the candidate ranges for overlap checks. The `(status, starts_at)` index supports schedule queries by status and start. The overlap query filters candidates in SQL and checks their derived end times in Python. At higher volume, measure how many rows that second step scans for a busy provider.
 
 ## Appointment events

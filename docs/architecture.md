@@ -33,7 +33,7 @@ When front-desk staff add or edit a patient, the view checks the account role, a
 
 An availability slot is an `Appointment` with status `AVAILABLE` and an empty patient field. Front-desk staff can manage any provider's availability. Providers can manage their own slots. The availability routes check the account role, scope all reads to the allowed slots and use CSRF-protected POST requests for writes. The write service checks ownership and provider role again. Booked rows have a separate list and detail page.
 
-When a user saves a slot, the form parses the start in the configured clinic timezone (UTC in local settings) and requires a positive duration. Inside a transaction, the service checks the selected provider's calendar and saves the row if the range is free. Two slots overlap when the existing slot starts before the proposed end and ends after the proposed start. Strict comparisons let an appointment begin exactly when the previous one ends. Edits exclude the current slot from the check. An archived unbooked slot can be edited, but must pass the same overlap check on restore.
+When a user saves a slot, the form parses the start in India Standard Time (Asia/Kolkata) and requires a positive duration. Inside a transaction, the service checks the selected provider's calendar and saves the row if the range is free. Two slots overlap when the existing slot starts before the proposed end and ends after the proposed start. Strict comparisons let an appointment begin exactly when the previous one ends. Edits exclude the current slot from the check. An archived unbooked slot can be edited, but must pass the same overlap check on restore.
 
 Booking, reassignment and availability writes share the provider lock and overlap check. A move between providers takes both locks in primary-key order before re-reading the appointment. SQLite uses an immediate write transaction to serialize writes at the database level. On disposable PostgreSQL 18.2, independent connections raced to book the same slot and to insert overlapping slots. In each case one write succeeded and the other was rejected by the service.
 
@@ -96,6 +96,8 @@ The weekly rate is `NO_SHOW / (NO_SHOW + CHECKED_IN + COMPLETED) × 100`, groupe
 FullCalendar loads day, week and month views from a read-only endpoint. The endpoint combines the existing availability and booked-appointment scopes. Providers see their own available slots and the bookings they schedule or support. Front desk sees the clinic schedule. Archive exclusion and provider selection apply to the scoped query.
 
 Calendar requests carry a start and exclusive end, with at most 45 days per request. The database includes events that overlap the range and excludes events just touching an edge. The feed returns event ID, title, local start and end with offsets, colour and an existing authorized detail link. Patient contacts, notes and audit details stay on their own pages. The calendar uses the configured timezone, with the Luxon adapter when a named zone is needed. Existing appointment and availability tables remain available from the same navigation.
+
+The clinic uses IST (UTC+05:30) for human-readable dates, filters, calendar times, reporting boundaries and CSV exports. Django continues to store the same UTC instants. Calendar timestamps keep their ISO offset and the calendar renders 24-hour clock labels.
 
 ## Runtime and release state
 

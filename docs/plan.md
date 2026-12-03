@@ -136,3 +136,10 @@ A smoke check in production settings against the disposable PostgreSQL database 
 
 - Updated the seed profiles for three providers and three patients in about three minutes through verification. Ran it twice against the isolated review database, authenticated all three new provider addresses and compared the existing records, passwords, dates and audit events before and after.
 - `manage.py check`, `makemigrations --check --dry-run` and `migrate --check` passed. The SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. The new checks cover the in-place update and rejection of ambiguous demo addresses.
+
+### 3 December 2026 — Hosted patients and IST
+
+- Used the hosted front-desk interface to update the three seeded patient rows. Verified the new names and addresses on their original records after saving. Preserved phone numbers and booking links.
+- Changed the clinic timezone to Asia/Kolkata and updated the visible time formats. Adjusted tests that assumed UTC form inputs. Verified that the application rejects a slot end that cannot be rendered in the clinic timezone.
+- `manage.py check`, `makemigrations --check --dry-run` and `migrate --check` passed. The full SQLite run passed 122 tests and skipped two PostgreSQL-only tests. Chrome at 1280px and 390px verified the dashboard, availability form and calendar in IST, including event links and the feed's `+05:30` timestamps.
+- The production deployment check passed with the two existing HSTS suggestions silenced. Static collection produced 130 files, and WhiteNoise served the hashed calendar script. The database and application work took about six minutes through verification.

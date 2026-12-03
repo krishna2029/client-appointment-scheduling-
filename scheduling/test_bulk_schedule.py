@@ -2,6 +2,7 @@ import csv
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
@@ -52,7 +53,7 @@ class BulkScheduleTests(TestCase):
         self.assertEqual(len(response.context['created']), 9)
         self.assertEqual(response.context['skipped'], [])
         expected = [
-            datetime(2030, 6, day, hour, minute, tzinfo=UTC)
+            datetime(2030, 6, day, hour, minute, tzinfo=ZoneInfo('Asia/Kolkata'))
             for day in (10, 12, 17) for hour, minute in ((9, 0), (9, 30), (13, 0))
         ]
         self.assertEqual(list(Appointment.objects.order_by('starts_at').values_list('starts_at', flat=True)), expected)
@@ -88,9 +89,8 @@ class BulkScheduleTests(TestCase):
         self.assertFalse(Appointment.objects.exists())
 
     def test_bulk_uses_clinic_timezone_and_rejects_invalid_or_ambiguous_wall_times(self):
-        with timezone.override('Asia/Kolkata'):
-            response = self.client.post(self.bulk_url, self.bulk_data())
-            self.assertEqual(response.context['created'][0].starts_at, datetime(2030, 6, 10, 3, 30, tzinfo=UTC))
+        response = self.client.post(self.bulk_url, self.bulk_data())
+        self.assertEqual(response.context['created'][0].starts_at, datetime(2030, 6, 10, 3, 30, tzinfo=UTC))
         count = Appointment.objects.count()
         with timezone.override('America/New_York'):
             for day, blocks in (('2026-03-08', '02:00-03:30'), ('2026-11-01', '01:00-03:00')):
@@ -108,7 +108,7 @@ class BulkScheduleTests(TestCase):
         self.assertEqual(Appointment.objects.count(), count)
 
     def test_collisions_skip_active_slots_and_archived_bookings_without_stopping_the_batch(self):
-        start = datetime(2030, 6, 10, 9, tzinfo=UTC)
+        start = datetime(2030, 6, 10, 9, tzinfo=ZoneInfo('Asia/Kolkata'))
         active = self.slot(start)
         archived_booked = self.slot(start + timedelta(minutes=30), is_archived=True,
                                     patient=self.patient, status=Appointment.Status.CONFIRMED)
@@ -119,7 +119,7 @@ class BulkScheduleTests(TestCase):
         self.assertEqual(len(response.context['created']), 2)
         self.assertEqual([starts_at for starts_at, _ in response.context['skipped']], [active.starts_at, archived_booked.starts_at])
         self.assertContains(response, 'This time overlaps another slot or active booking', count=2)
-        self.assertContains(response, '2030-06-10 09:30 UTC')
+        self.assertContains(response, '10 Jun 2030, 09:30 IST')
         archived_booked.refresh_from_db()
         archived_unbooked.refresh_from_db()
         self.assertTrue(archived_unbooked.is_archived)
@@ -169,9 +169,8 @@ class BulkScheduleTests(TestCase):
         self.slot(first + timedelta(hours=1), is_archived=True)
         self.slot(first - timedelta(seconds=1))
         self.slot(first + timedelta(days=1))
-        with timezone.override('Asia/Kolkata'):
-            response = self.client.get(self.csv_url, {'date': '2030-06-10'})
-            filtered = self.csv_rows(self.client.get(self.csv_url, {'date': '2030-06-10', 'provider': self.provider.pk}))
+        response = self.client.get(self.csv_url, {'date': '2030-06-10'})
+        filtered = self.csv_rows(self.client.get(self.csv_url, {'date': '2030-06-10', 'provider': self.provider.pk}))
         self.assertEqual(response['Content-Disposition'], 'attachment; filename="schedule-2030-06-10.csv"')
         self.assertIn('no-store', response['Cache-Control'])
         rows = self.csv_rows(response)

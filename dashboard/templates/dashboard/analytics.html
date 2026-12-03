@@ -6,7 +6,7 @@
 {% block content %}
 <div class="mb-4">
   <h1 class="h2 mb-1">{{ heading }}</h1>
-  <p class="text-body-secondary mb-0">{{ today|date:"l, j F Y" }} · {{ clinic_timezone }}</p>
+  <p class="text-body-secondary mb-0">{{ today|date:"l, j F Y" }} · {% include "ui/timezone_label.html" with zone=clinic_timezone only %}</p>
 </div>
 <div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
   {% include "dashboard/metric.html" with icon="calendar" label="Appointments today" value=kpis.today only %}

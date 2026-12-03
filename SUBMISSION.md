@@ -11,6 +11,8 @@ Production acceptance completed on 3 December 2026 with synthetic records on the
 
 The seed creates four synthetic accounts, patients, availability, examples of every booked status, an appointment with two authors' notes, and eight weeks of dashboard outcomes. The alert examples are scheduled relative to the first successful seed. See the [free hosting and verification guide](docs/deployment.md).
 
+The hosted patient directory was updated and checked on 3 December 2026. The three original synthetic patients now appear as Priya Sharma, Rohan Iyer and Meera Singh.
+
 Render Free can sleep after 15 minutes without inbound traffic. Render documents a wake-up of about one minute. On 3 December 2026, the first HTTPS probe reached the Django login form in 0.33 seconds with no wake-up screen, so it measured an awake response. [Render Free hosting](https://render.com/docs/free#spinning-down-on-idle)
 
 ## Demo credentials

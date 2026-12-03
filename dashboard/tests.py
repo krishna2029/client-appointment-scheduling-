@@ -56,8 +56,7 @@ class DashboardAnalyticsTests(TestCase):
         self.appointment(Status.COMPLETED, starts_at=start + timedelta(days=1, microseconds=-1))
         self.appointment(Status.REQUESTED, starts_at=start + timedelta(days=1))
         self.appointment(Status.NO_SHOW, starts_at=start + timedelta(weeks=1))
-        with timezone.override('Asia/Kolkata'):
-            report = dashboard_report(self.desk, now=start + timedelta(hours=1))
+        report = dashboard_report(self.desk, now=start + timedelta(hours=1))
         self.assertEqual(report['today'].isoformat(), '2030-06-10')
         self.assertEqual(report['week_start'].isoformat(), '2030-06-10')
         self.assertEqual(report['kpis']['today'], 2)

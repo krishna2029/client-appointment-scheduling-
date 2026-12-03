@@ -23,7 +23,7 @@
       {% for slot in slots %}
         <tr>
           <th scope="row">
-            <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"Y-m-d H:i:s T" }}</a>
+            <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"d M Y, H:i:s T" }}</a>
           </th>
           <td>{{ slot.provider.get_full_name|default:slot.provider.email }}</td>
           <td>{{ slot.duration_minutes }} min</td>

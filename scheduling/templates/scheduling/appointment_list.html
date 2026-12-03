@@ -43,7 +43,7 @@
     <tbody>
       {% for appointment in appointments %}
         <tr role="row">
-          <td class="appointment-start">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</td>
+          <td class="appointment-start">{{ appointment.starts_at|date:"d M Y, H:i T" }}</td>
           <th class="appointment-patient" scope="row">{{ appointment.patient.name }}</th>
           <td class="appointment-provider">{{ appointment.provider.get_full_name|default:appointment.provider.email }}</td>
           <td class="appointment-status">

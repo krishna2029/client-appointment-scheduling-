@@ -6,7 +6,7 @@
 <section class="card form-panel">
   <div class="card-body p-4">
     <h1 class="h3">Book patient</h1>
-    <p class="text-body-secondary">{{ slot.provider.get_full_name|default:slot.provider.email }} · {{ slot.starts_at|date:"Y-m-d H:i T" }} · {{ slot.duration_minutes }} min</p>
+    <p class="text-body-secondary">{{ slot.provider.get_full_name|default:slot.provider.email }} · {{ slot.starts_at|date:"d M Y, H:i T" }} · {{ slot.duration_minutes }} min</p>
     {% if form.non_field_errors %}
       <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}

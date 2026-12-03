@@ -7,6 +7,7 @@
     const provider = document.getElementById('calendar-provider');
     const message = document.getElementById('calendar-message');
     const compact = window.matchMedia('(max-width: 767.98px)').matches;
+    const clockFormat = { hour: '2-digit', minute: '2-digit', hour12: false };
     const statuses = new Map([...document.querySelectorAll('[data-event-color]')]
         .map(item => [item.dataset.eventColor, item.dataset.eventStatus]));
     const calendar = new window.FullCalendar.Calendar(container, {
@@ -21,6 +22,8 @@
         eventDisplay: 'block',
         eventMinHeight: 22,
         slotEventOverlap: false,
+        slotLabelFormat: clockFormat,
+        eventTimeFormat: clockFormat,
         views: {
             timeGridDay: { displayEventTime: !compact },
             timeGridWeek: { displayEventEnd: false },

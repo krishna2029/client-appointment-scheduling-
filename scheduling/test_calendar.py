@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
 
 from accounts.models import User
 
@@ -99,9 +98,10 @@ class ScheduleCalendarTests(TestCase):
     def test_serialization_is_minimal_localized_and_links_to_authorized_details(self):
         slot = self.appointment()
         booking = self.appointment(Status.CONFIRMED)
-        with timezone.override('Asia/Kolkata'):
-            response = self.events(start='2030-06-12T15:00:00+05:30', end='2030-06-12T16:00:00+05:30')
-            self.assertContains(self.client.get(self.page), 'data-timezone="Asia/Kolkata"')
+        response = self.events(start='2030-06-12T15:00:00+05:30', end='2030-06-12T16:00:00+05:30')
+        page = self.client.get(self.page)
+        self.assertContains(page, 'data-timezone="Asia/Kolkata"')
+        self.assertContains(page, 'IST (UTC+05:30)')
         self.assert_events(response, [slot, booking])
         available, booked = response.json()
         self.assertEqual(set(booked), {'id', 'title', 'start', 'end', 'url', 'color'})

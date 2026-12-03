@@ -7,7 +7,7 @@
           <li class="activity-entry">
             <h3 class="h6 mb-1">{{ event.get_event_type_display }}</h3>
             <p class="small text-body-secondary mb-1">
-              <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"Y-m-d H:i:s T" }}</time>
+              <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"d M Y, H:i:s T" }}</time>
               · {{ event.actor.get_full_name|default:event.actor.email }}
             </p>
             {% if detail %}<p class="mb-0 text-break">{{ detail }}</p>{% endif %}

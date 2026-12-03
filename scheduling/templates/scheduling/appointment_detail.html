@@ -22,7 +22,7 @@
         </dd>
       </div>
       <div><dt>Scheduling provider</dt><dd>{{ appointment.provider.get_full_name|default:appointment.provider.email }}</dd></div>
-      <div><dt>Start</dt><dd>{{ appointment.starts_at|date:"Y-m-d H:i T" }}</dd></div>
+      <div><dt>Start</dt><dd>{{ appointment.starts_at|date:"d M Y, H:i T" }}</dd></div>
       <div><dt>Duration</dt><dd>{{ appointment.duration_minutes }} min</dd></div>
       {% if appointment.cancellation_reason %}
         <div class="detail-wide"><dt>Cancellation reason</dt><dd>{{ appointment.cancellation_reason }}</dd></div>
@@ -123,9 +123,9 @@
           <div>
             <strong>{{ note.author.get_full_name|default:note.author.email }}</strong>
             <p class="small text-body-secondary mb-2">
-              Created <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y-m-d H:i:s T" }}</time>
+              Created <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"d M Y, H:i:s T" }}</time>
               {% if note.updated_at != note.created_at %}
-                · Updated <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"Y-m-d H:i:s T" }}</time>
+                · Updated <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"d M Y, H:i:s T" }}</time>
               {% endif %}
             </p>
           </div>

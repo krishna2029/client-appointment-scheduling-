@@ -61,9 +61,12 @@ def validate_time_range(starts_at, duration_minutes):
     if not 1 <= duration_minutes <= Appointment.MAX_DURATION_MINUTES:
         raise ValidationError('Enter a positive duration within the supported range.')
     try:
-        return starts_at.astimezone(UTC) + timedelta(minutes=duration_minutes)
+        ends_at = starts_at.astimezone(UTC) + timedelta(minutes=duration_minutes)
+        # The end must also fit in the clinic timezone when Django renders it.
+        timezone.localtime(ends_at)
     except OverflowError as error:
         raise ValidationError('The slot end falls outside the supported date range.') from error
+    return ends_at
 
 
 def validate_no_overlap(*, provider_id, starts_at, ends_at, exclude_id=None):

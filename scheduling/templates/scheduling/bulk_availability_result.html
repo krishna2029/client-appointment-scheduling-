@@ -16,7 +16,7 @@
     <ul class="list-group">
       {% for slot in created %}
         <li class="list-group-item">
-          <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"Y-m-d H:i T" }}</a>
+          <a href="{% url 'scheduling:availability_detail' slot.pk %}">{{ slot.starts_at|date:"d M Y, H:i T" }}</a>
           · {{ slot.duration_minutes }} min
         </li>
       {% empty %}
@@ -29,7 +29,7 @@
     <ul class="list-group">
       {% for starts_at, reason in skipped %}
         <li class="list-group-item">
-          <strong>{{ starts_at|date:"Y-m-d H:i T" }}</strong> · {{ provider.get_full_name|default:provider.email }}
+          <strong>{{ starts_at|date:"d M Y, H:i T" }}</strong> · {{ provider.get_full_name|default:provider.email }}
           <div class="small text-body-secondary mt-1">{{ reason }}</div>
         </li>
       {% empty %}

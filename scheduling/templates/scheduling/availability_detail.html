@@ -21,8 +21,8 @@
     <dl class="detail-data">
       <div><dt>Provider</dt><dd>{{ slot.provider.get_full_name|default:slot.provider.email }}</dd></div>
       <div><dt>Duration</dt><dd>{{ slot.duration_minutes }} min</dd></div>
-      <div><dt>Start</dt><dd>{{ slot.starts_at|date:"Y-m-d H:i:s T" }}</dd></div>
-      <div><dt>End</dt><dd>{{ slot.ends_at|date:"Y-m-d H:i:s T" }}</dd></div>
+      <div><dt>Start</dt><dd>{{ slot.starts_at|date:"d M Y, H:i:s T" }}</dd></div>
+      <div><dt>End</dt><dd>{{ slot.ends_at|date:"d M Y, H:i:s T" }}</dd></div>
     </dl>
     <div class="detail-actions d-flex flex-wrap gap-2">
       {% if user.role == 'FRONT_DESK' and not slot.is_archived %}

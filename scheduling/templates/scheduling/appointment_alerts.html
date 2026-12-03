@@ -14,7 +14,7 @@
           <a class="fw-semibold" href="{% url 'scheduling:appointment_detail' appointment.pk %}">{{ appointment.patient.name }}</a>
           {% if appointment.is_archived %}{% include "ui/status_badge.html" with label="Archived" only %}{% endif %}
           <div class="text-body-secondary small mt-1">
-            <time datetime="{{ appointment.starts_at|date:'c' }}">{{ appointment.starts_at|date:"Y-m-d H:i T" }}</time>
+            <time datetime="{{ appointment.starts_at|date:'c' }}">{{ appointment.starts_at|date:"d M Y, H:i T" }}</time>
             · {{ appointment.provider.get_full_name|default:appointment.provider.email }}
           </div>
         </div>
