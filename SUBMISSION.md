@@ -35,7 +35,7 @@ Shared disposable password for these synthetic reviewer accounts: `Clint1@001`. 
 
 ## Goal checklist
 
-Each goal was exercised on the hosted application during acceptance. On the final code at `c74c30e`, the local SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. All 124 tests passed against disposable PostgreSQL 18.2. Django and migration consistency checks also passed. See the [acceptance record](docs/plan.md#3-december-2026--public-acceptance) for the live checks.
+Each goal was exercised on the hosted application during acceptance. In the final local recheck at `0e0c81b`, SQLite passed 122 tests with two PostgreSQL-only tests skipped. Disposable PostgreSQL 18.2 passed all 124. Django checks, migrations, production settings and static collection also passed. A separate hosted recheck confirmed sign-in and sign-out, role restrictions, the charts, IST calendar, and two fresh synthetic alerts. See the [acceptance and verification record](docs/plan.md#final-submission-recheck).
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
@@ -52,7 +52,7 @@ Each goal was exercised on the hosted application during acceptance. On the fina
 
 ## How much time did you actually spend?
 
-12 hours in total, as confirmed by the developer, including planning, implementation, testing and deployment. The dated implementation and verification timings are partial logs within that total. See the [session log and release plan](docs/plan.md).
+12 hours of overall project effort, covering planning, studying, implementation, review, manual testing and deployment. The per-task minutes are recorded AI-assisted implementation sessions. My personal time breakdown by task is incomplete. See the [session log and release plan](docs/plan.md).
 
 ## What would you do next, with another 12 hours?
 
@@ -67,3 +67,4 @@ The overlap check is the part I am least happy with. It fetches candidate rows w
 - Dashboard charts and the calendar use pinned CDN scripts. The dashboard also exposes its values in tables, and the appointment and availability lists remain usable if those scripts fail to load.
 - Seeded alert examples age out as their scheduled times pass. A new requested booking through the front-desk workflow creates a current alert.
 - The appointment timeline is read-only through the application and Django admin. Database operators still have direct access to the underlying tables.
+- Render served static files matching GitHub `main` at the final check. The public app does not expose the exact deployed Git SHA.
