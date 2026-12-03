@@ -131,3 +131,8 @@ A smoke check in production settings against the disposable PostgreSQL database 
 - Ran `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py migrate --check` and `manage.py test --verbosity 1` with `.\.venv\Scripts\python.exe -B`. The SQLite suite reported 122 tests, with 120 passing and two PostgreSQL-only tests skipped. The migration checks found no changes or pending migrations.
 - Tested both clinic roles in headless Chrome at 1280px and 390px using a disposable SQLite database. Verified sign-in and sign-out, mobile navigation, chart initialization, calendar views and event links, desktop and mobile page bounds, patient validation and creation, booking and confirmation, bulk collision handling, CSV, and alert dismissal. Before-and-after captures are under the ignored `.venv/ui-review` directory.
 - With production settings and an isolated static destination, ran Django's deployment check and collected 130 files. WhiteNoise returned HTTP 200 for the manifest-named theme, chart script and calendar script.
+
+### 3 December 2026 — Indian demo identities
+
+- Updated the seed profiles for three providers and three patients in about three minutes through verification. Ran it twice against the isolated review database, authenticated all three new provider addresses and compared the existing records, passwords, dates and audit events before and after.
+- `manage.py check`, `makemigrations --check --dry-run` and `migrate --check` passed. The SQLite suite passed 122 tests and skipped two PostgreSQL-only tests. The new checks cover the in-place update and rejection of ambiguous demo addresses.

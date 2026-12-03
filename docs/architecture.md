@@ -27,7 +27,7 @@ The `scheduling` app owns patient records. Front-desk staff open the patient lis
 
 When front-desk staff add or edit a patient, the view checks the account role, and Django's CSRF middleware checks the POST token. `PatientForm` validates the required name and phone, length limits and optional email. Invalid submissions show field errors. Successful submissions redirect to the saved patient's detail page. An anonymous request redirects to sign-in, and a provider request receives HTTP 403 before any record lookup. The technical admin can manage records through Django admin. Patient deletion is disabled there, and provider accounts are denied access to the patient admin even if they have admin permissions.
 
-`manage.py seed_demo` creates synthetic records with fixed `example.com` addresses. Set a demo-only `CLINIC_DEMO_PASSWORD` environment variable before running the command. The first successful run creates the schedule, including care-team assignments and visit notes, through the same services used by the browser. All of this runs in one transaction. Reruns match accounts and patients by email and preserve existing passwords, patient fields and schedule edits.
+`manage.py seed_demo` creates synthetic records with fixed `example.com` addresses. Set a demo-only `CLINIC_DEMO_PASSWORD` environment variable before running the command. The first successful run creates the schedule, including care-team assignments and visit notes, through the same services used by the browser. All of this runs in one transaction. Reruns preserve passwords, edited patient fields and schedule edits. The command recognizes the original demo addresses and updates those rows in place when applying the Indian demo identities.
 
 ## Provider availability
 

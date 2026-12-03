@@ -142,3 +142,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose** a shared stylesheet, small Django template partials and Bootstrap's responsive offcanvas for clinic navigation.
 - **Considered** building a separate mobile navigation component and maintaining page-specific styles.
 - **Why** One set of styles applies to both roles, and Bootstrap handles mobile opening, closing and keyboard focus. Appointment labels stay visible alongside their colors, including in the calendar and when a record is archived. The existing page requests, form submissions and permissions still drive the workflows.
+
+## Decision 24
+
+- **Chose** Indian names and matching reserved `example.com` addresses for the synthetic patients and providers.
+- **Considered** reseeding with additional accounts and generating a new schedule for them.
+- **Why** Updating the recognized synthetic rows by their original addresses keeps appointments, notes, passwords and audit history attached to the same records. The seed stops if both addresses already exist, since it cannot safely choose which record to keep.

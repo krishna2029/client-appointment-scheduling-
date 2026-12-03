@@ -55,6 +55,17 @@ try {
 
 On a fresh database, the seed creates four ordinary login accounts with the same disposable demo password. Save that password for the reviewer. Existing demo accounts keep their current passwords. Seeded alert times are relative to the first successful run. If those requests have passed by review time, create two new requests through the normal availability and booking screens, one within 24 hours and one within the final hour.
 
+New demo installations use these reviewer email addresses.
+
+| Role | Email |
+|---|---|
+| Front desk | `demo-desk@example.com` |
+| Ananya Rao, provider | `demo-provider-ananya.rao@example.com` |
+| Arjun Mehta, provider | `demo-provider-arjun.mehta@example.com` |
+| Neha Patel, provider | `demo-provider-neha.patel@example.com` |
+
+Rerunning the seed against an earlier demo database updates the recognized synthetic identities in place, with the same passwords, appointments and audit records. The three provider login addresses change on that database when the seed runs. Verify those sign-ins before updating an existing reviewer handoff.
+
 ## 3. Create the Render web service
 
 1. In Render, choose **New → Web Service**. Connect GitHub and select the [Clinic Appointment Scheduling repository](https://github.com/krishna2029/client-appointment-scheduling-).

@@ -146,7 +146,11 @@ class SeedDemoTests(TestCase):
         desk = User.objects.get(email='demo-desk@example.com')
         self.assertFalse(desk.is_staff)
         self.assertTrue(desk.check_password(self.password))
-        patient = Patient.objects.get(email='demo-patient-casey@example.com')
+        patient = Patient.objects.get(email='demo-patient-priya.sharma@example.com')
+        self.assertEqual(patient.name, 'Priya Sharma')
+        self.assertTrue(User.objects.filter(
+            email='demo-provider-ananya.rao@example.com', first_name='Ananya', last_name='Rao',
+        ).exists())
         patient.phone = '+1 202-555-0199'
         patient.save()
 

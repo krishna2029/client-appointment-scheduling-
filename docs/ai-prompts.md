@@ -1375,3 +1375,13 @@ Codex added a shared blue theme and role-specific sidebar, compact dashboard cha
 ### What you corrected
 
 An early sidebar draft fell back to the signed-in user's email when their display name was empty. That added an unrelated address to the provider directory response and failed its existing test. The sidebar now shows the user's name when present and always shows their clinic role. The first browser pass also showed long time ranges crowding events in the weekly calendar. The weekly view now displays start times and gives status text more room while preserving full event titles and detail links.
+
+## Localize the synthetic demo identities
+
+### Prompt
+
+> change the demo date patient name and provider name to indian names and emails and commit and push the changes
+
+### What you got
+
+Codex treated “demo date” as “demo data,” localized three providers and three patients, and verified that the seed updates earlier synthetic records in place. The frontend refinement and demo seed update are tracked as separate commits. The hosted reviewer handoff stays tied to the accounts verified there.
